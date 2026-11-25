@@ -20,6 +20,7 @@ every disk access through jobwatch/tools.py.
                                        reads data/, audit/; writes audit/changes/<change>.json and .md
     shortlist --dataset <jsonl> --filter <jsonl> [--model M]
                                        reads data/, prompts/; writes shortlist/, data/texts/; calls the Claude judge
+    mcp-probe                          stdio stub; logs what a client sends to evidence/mcp/probe/; never replies
 """
 import argparse
 import os
@@ -28,7 +29,7 @@ import sys
 from jobwatch.policy import Policy
 from jobwatch.tools import Tools
 
-JS3_COMMANDS = ("dataset", "heldout", "label", "filter", "audit-sheet", "audit-append-near", "audit-stats", "measure-change", "shortlist")
+JS3_COMMANDS = ("dataset", "heldout", "label", "filter", "audit-sheet", "audit-append-near", "audit-stats", "measure-change", "shortlist", "mcp-probe")
 LABEL_FOLDERS = ("labels", "audit", "shortlist")
 
 
@@ -77,6 +78,7 @@ def build_parser():
     sl.add_argument("--dataset", required=True)
     sl.add_argument("--filter", required=True)
     sl.add_argument("--model", default=None)
+    sub.add_parser("mcp-probe", help="stdio stub that records what a client sends on connect (never replies)")
     return parser
 
 
@@ -248,13 +250,19 @@ def cmd_shortlist(args, clock=None):
     return 0
 
 
+def cmd_mcp_probe(args):
+    from jobwatch import mcp_probe
+
+    return mcp_probe.main(os.getcwd())
+
+
 def main(argv):
     try:
         args = build_parser().parse_args(argv)
     except SystemExit as e:
         return e.code if isinstance(e.code, int) else 2
     try:
-        return {"dataset": cmd_dataset, "heldout": cmd_heldout, "label": cmd_label, "filter": cmd_filter, "audit-sheet": cmd_audit_sheet, "audit-append-near": cmd_audit_append_near, "audit-stats": cmd_audit_stats, "measure-change": cmd_measure_change, "shortlist": cmd_shortlist}[args.command](args)
+        return {"dataset": cmd_dataset, "heldout": cmd_heldout, "label": cmd_label, "filter": cmd_filter, "audit-sheet": cmd_audit_sheet, "audit-append-near": cmd_audit_append_near, "audit-stats": cmd_audit_stats, "measure-change": cmd_measure_change, "shortlist": cmd_shortlist, "mcp-probe": cmd_mcp_probe}[args.command](args)
     except Exception as e:
         print(f"jobwatch: {args.command}: {type(e).__name__}: {e}", file=sys.stderr)
         return 1
