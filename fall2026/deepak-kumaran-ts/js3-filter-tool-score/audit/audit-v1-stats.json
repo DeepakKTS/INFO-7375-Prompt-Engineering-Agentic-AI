@@ -1,6 +1,18 @@
 {
   "false_friend_candidates": [
     {
+      "end": 4719,
+      "field": "text",
+      "filter_decision": "reject",
+      "group": "random_reject",
+      "posting_key": "lever:palantir:f221738b-e97c-4ce3-a12a-17ada2b855e4",
+      "quote": "Python",
+      "rule": "T01",
+      "sentence": "Experience coding in programming languages, such as Java, C++, Python, TypeScript, JavaScript, or similar languages.",
+      "sentence_boilerplate": false,
+      "start": 4713
+    },
+    {
       "end": 3530,
       "field": "text",
       "filter_decision": "reject",
@@ -13,40 +25,52 @@
       "start": 3524
     },
     {
-      "end": 4154,
-      "field": "text",
+      "end": 8,
+      "field": "location",
       "filter_decision": "reject",
       "group": "random_reject",
-      "posting_key": "ashby:notion:10437426-14c8-4c45-8075-67959ce80393",
-      "quote": "Python",
-      "rule": "T01",
-      "sentence": "Proficiency in at least one programming language such as Java, JavaScript, Node.js, SQL, or Python and comfort with writing production-quality code in customer-facing or internal engineering contexts.",
+      "posting_key": "lever:palantir:1a581b97-ce5b-4b4c-84b0-dd54cf8cfe14",
+      "quote": "New York",
+      "rule": "L02",
+      "sentence": "New York, NY",
       "sentence_boilerplate": false,
-      "start": 4148
+      "start": 0
     },
     {
-      "end": 5220,
-      "field": "text",
+      "end": 23,
+      "field": "location",
       "filter_decision": "reject",
       "group": "random_reject",
-      "posting_key": "ashby:notion:10437426-14c8-4c45-8075-67959ce80393",
-      "quote": "LLM",
-      "rule": "T08",
-      "sentence": "Experience designing or implementing AI-powered workflows, including work with MCPs, APIs, LLM applications, prompt engineering, retrieval/RAG systems or workflow orchestration.",
+      "posting_key": "greenhouse:stripe:8224607",
+      "quote": "New York",
+      "rule": "L02",
+      "sentence": "San Francisco; New York City; Seattle",
       "sentence_boilerplate": false,
-      "start": 5217
+      "start": 15
     },
     {
-      "end": 5268,
-      "field": "text",
+      "end": 6,
+      "field": "location",
       "filter_decision": "reject",
       "group": "random_reject",
-      "posting_key": "ashby:notion:10437426-14c8-4c45-8075-67959ce80393",
-      "quote": "RAG",
-      "rule": "T14",
-      "sentence": "Experience designing or implementing AI-powered workflows, including work with MCPs, APIs, LLM applications, prompt engineering, retrieval/RAG systems or workflow orchestration.",
+      "posting_key": "lever:lever:620b7586-d44a-4e25-8740-d5b5f3947ef6",
+      "quote": "Remote",
+      "rule": "L05",
+      "sentence": "Remote",
       "sentence_boilerplate": false,
-      "start": 5265
+      "start": 0
+    },
+    {
+      "end": 16,
+      "field": "location",
+      "filter_decision": "reject",
+      "group": "random_reject",
+      "posting_key": "greenhouse:stripe:8245638",
+      "quote": "Seattle",
+      "rule": "L04",
+      "sentence": "Chicago, Seattle",
+      "sentence_boilerplate": false,
+      "start": 9
     },
     {
       "end": 14,
@@ -149,6 +173,66 @@
       "field": "title",
       "filter_decision": "reject",
       "group": "near_decision",
+      "posting_key": "greenhouse:stripe:8194283",
+      "quote": "Data Scientist",
+      "rule": "R05",
+      "sentence": "PhD Data Scientist, Intern",
+      "sentence_boilerplate": false,
+      "start": 4
+    },
+    {
+      "end": 8,
+      "field": "location",
+      "filter_decision": "reject",
+      "group": "near_decision",
+      "posting_key": "greenhouse:stripe:8194283",
+      "quote": "New York",
+      "rule": "L02",
+      "sentence": "New York, Seattle, South San Francisco HQ",
+      "sentence_boilerplate": false,
+      "start": 0
+    },
+    {
+      "end": 4074,
+      "field": "text",
+      "filter_decision": "reject",
+      "group": "near_decision",
+      "posting_key": "greenhouse:stripe:8194283",
+      "quote": "Python",
+      "rule": "T01",
+      "sentence": "Using Python or R for data analysis, data processing, visualizations, statistical modeling, machine learning, predictive analytics, automation, and implementing causal inference and experimental analyses",
+      "sentence_boilerplate": false,
+      "start": 4068
+    },
+    {
+      "end": 2332,
+      "field": "text",
+      "filter_decision": "reject",
+      "group": "near_decision",
+      "posting_key": "greenhouse:stripe:8194283",
+      "quote": "machine learning",
+      "rule": "T06",
+      "sentence": "We're looking for data scientists with a passion for analyzing data, building machine learning and statistical models, and running experiments to drive impact.",
+      "sentence_boilerplate": false,
+      "start": 2316
+    },
+    {
+      "end": 3982,
+      "field": "text",
+      "filter_decision": "reject",
+      "group": "near_decision",
+      "posting_key": "greenhouse:stripe:8194283",
+      "quote": "inference",
+      "rule": "T12",
+      "sentence": "Applying probability distributions, statistical inference, and hypothesis testing to quantify uncertainty and evaluate business outcomes",
+      "sentence_boilerplate": false,
+      "start": 3973
+    },
+    {
+      "end": 18,
+      "field": "title",
+      "filter_decision": "reject",
+      "group": "near_decision",
       "posting_key": "greenhouse:stripe:8194285",
       "quote": "Data Scientist",
       "rule": "R05",
@@ -193,76 +277,64 @@
       "start": 3973
     },
     {
-      "end": 31,
+      "end": 29,
       "field": "title",
       "filter_decision": "reject",
       "group": "near_decision",
-      "posting_key": "greenhouse:stripe:8243615",
+      "posting_key": "greenhouse:stripe:8328662",
       "quote": "Machine Learning Engineer",
       "rule": "R01",
-      "sentence": "Staff Machine Learning Engineer, Radar",
+      "sentence": "PhD Machine Learning Engineer, Intern",
       "sentence_boilerplate": false,
-      "start": 6
+      "start": 4
     },
     {
-      "end": 580,
+      "end": 23,
+      "field": "location",
+      "filter_decision": "reject",
+      "group": "near_decision",
+      "posting_key": "greenhouse:stripe:8328662",
+      "quote": "New York",
+      "rule": "L02",
+      "sentence": "San Francisco, New York City, Seattle",
+      "sentence_boilerplate": false,
+      "start": 15
+    },
+    {
+      "end": 2343,
       "field": "text",
       "filter_decision": "reject",
       "group": "near_decision",
-      "posting_key": "greenhouse:stripe:8243615",
+      "posting_key": "greenhouse:stripe:8328662",
+      "quote": "Python",
+      "rule": "T01",
+      "sentence": "Familiarity with languages such as Python, Scala, Spark and libraries such as Pandas, NumPy, and Scikit-learn.",
+      "sentence_boilerplate": false,
+      "start": 2337
+    },
+    {
+      "end": 2411,
+      "field": "text",
+      "filter_decision": "reject",
+      "group": "near_decision",
+      "posting_key": "greenhouse:stripe:8328662",
+      "quote": "Scikit-learn",
+      "rule": "T05",
+      "sentence": "Familiarity with languages such as Python, Scala, Spark and libraries such as Pandas, NumPy, and Scikit-learn.",
+      "sentence_boilerplate": false,
+      "start": 2399
+    },
+    {
+      "end": 665,
+      "field": "text",
+      "filter_decision": "reject",
+      "group": "near_decision",
+      "posting_key": "greenhouse:stripe:8328662",
       "quote": "machine learning",
       "rule": "T06",
-      "sentence": "The Radar ML team builds the machine learning systems that power Stripe’s Radar fraud and abuse product suite.",
+      "sentence": "Stripe's Applied ML, Data Science, Risk, and Payments organizations are excited to offer PhD machine learning engineering internships for the summer of 2027.",
       "sentence_boilerplate": false,
-      "start": 564
-    },
-    {
-      "end": 6969,
-      "field": "text",
-      "filter_decision": "reject",
-      "group": "near_decision",
-      "posting_key": "greenhouse:stripe:8243615",
-      "quote": "deep learning",
-      "rule": "T07",
-      "sentence": "Experience productionizing modern deep learning or LLM-based approaches, including using LLMs for labeling, investigation, or detection.",
-      "sentence_boilerplate": false,
-      "start": 6956
-    },
-    {
-      "end": 3446,
-      "field": "text",
-      "filter_decision": "reject",
-      "group": "near_decision",
-      "posting_key": "greenhouse:stripe:8243615",
-      "quote": "LLM",
-      "rule": "T08",
-      "sentence": "Use graph, sequence, and LLM-based approaches over payment, account, and product-usage data.",
-      "sentence_boilerplate": false,
-      "start": 3443
-    },
-    {
-      "end": 5901,
-      "field": "text",
-      "filter_decision": "reject",
-      "group": "near_decision",
-      "posting_key": "greenhouse:stripe:8243615",
-      "quote": "model evaluation",
-      "rule": "T11",
-      "sentence": "Deep expertise in machine learning, statistics, model evaluation, and experiment design, including where labels are noisy, delayed, or scarce.",
-      "sentence_boilerplate": false,
-      "start": 5885
-    },
-    {
-      "end": 6237,
-      "field": "text",
-      "filter_decision": "reject",
-      "group": "near_decision",
-      "posting_key": "greenhouse:stripe:8243615",
-      "quote": "inference",
-      "rule": "T12",
-      "sentence": "Experience designing and operating production ML systems at scale, including data and feature pipelines, real-time inference, deployment, and monitoring, and making architecture tradeoffs across them.",
-      "sentence_boilerplate": false,
-      "start": 6228
+      "start": 649
     },
     {
       "end": 29,
@@ -311,65 +383,31 @@
       "sentence": "Stripe's Applied ML, Data Science, Risk, and Payments organizations are excited to offer PhD machine learning engineering internships for the summer of 2027.",
       "sentence_boilerplate": false,
       "start": 649
-    },
-    {
-      "end": 28,
-      "field": "title",
-      "filter_decision": "reject",
-      "group": "near_decision",
-      "posting_key": "lever:palantir:ff1029bd-bb6d-4d78-a03e-5f9744d0b798",
-      "quote": "AI Engineer",
-      "rule": "R03",
-      "sentence": "Forward Deployed AI Engineer",
-      "sentence_boilerplate": false,
-      "start": 17
-    },
-    {
-      "end": 2244,
-      "field": "text",
-      "filter_decision": "reject",
-      "group": "near_decision",
-      "posting_key": "lever:palantir:ff1029bd-bb6d-4d78-a03e-5f9744d0b798",
-      "quote": "Python",
-      "rule": "T01",
-      "sentence": "Strong coder with demonstrated proficiency in programming languages such as Python, Java, C++, TypeScript/JavaScript, or similar.",
-      "sentence_boilerplate": false,
-      "start": 2238
-    },
-    {
-      "end": 1944,
-      "field": "text",
-      "filter_decision": "reject",
-      "group": "near_decision",
-      "posting_key": "lever:palantir:ff1029bd-bb6d-4d78-a03e-5f9744d0b798",
-      "quote": "Machine Learning",
-      "rule": "T06",
-      "sentence": "Strong foundation in Machine Learning basics (Evaluation, Training, Problem Decomposition).",
-      "sentence_boilerplate": false,
-      "start": 1928
-    },
-    {
-      "end": 1036,
-      "field": "text",
-      "filter_decision": "reject",
-      "group": "near_decision",
-      "posting_key": "lever:palantir:ff1029bd-bb6d-4d78-a03e-5f9744d0b798",
-      "quote": "LLM",
-      "rule": "T08",
-      "sentence": "A day’s work may include building LLM workflows on a large scale, interacting with customers to understand their needs and set their AI strategy, but the most impact will be driven by implementing solutions into the real world of our partner's organisations.",
-      "sentence_boilerplate": false,
-      "start": 1033
     }
   ],
   "groups": {
     "close_call_keep": {
+      "checklist": {
+        "all_yes": 3,
+        "answered": 3,
+        "failed_family": 0,
+        "failed_location": 0,
+        "failed_seniority": 0
+      },
       "errors": [],
       "n": 3,
       "not_relevant": 0,
-      "overrides": 0,
+      "overrides": 3,
       "relevant": 3
     },
     "near_decision": {
+      "checklist": {
+        "all_yes": 6,
+        "answered": 12,
+        "failed_family": 4,
+        "failed_location": 2,
+        "failed_seniority": 0
+      },
       "errors": [
         {
           "filter_decision": "reject",
@@ -380,17 +418,6 @@
           "override_reason": "",
           "posting_key": "greenhouse:stripe:8144196",
           "title": "AI Engineer",
-          "verdict": "relevant"
-        },
-        {
-          "filter_decision": "reject",
-          "filter_reasons": [
-            "exclusion term in the title: X05 'Intern'"
-          ],
-          "location": "New York, Seattle, South San Francisco HQ",
-          "override_reason": "",
-          "posting_key": "greenhouse:stripe:8194283",
-          "title": "PhD Data Scientist, Intern",
           "verdict": "relevant"
         },
         {
@@ -418,12 +445,14 @@
         {
           "filter_decision": "reject",
           "filter_reasons": [
-            "exclusion term in the title: X05 'Intern'"
+            "exclusion term in the title: X02 'Staff'",
+            "known nonmatching location (no L01-L05)",
+            "E01: minimum required experience 10 years (> 5)"
           ],
-          "location": "San Francisco, New York City, Seattle",
+          "location": "N/A",
           "override_reason": "",
-          "posting_key": "greenhouse:stripe:8328662",
-          "title": "PhD Machine Learning Engineer, Intern",
+          "posting_key": "greenhouse:stripe:8243615",
+          "title": "Staff Machine Learning Engineer, Radar",
           "verdict": "relevant"
         },
         {
@@ -436,6 +465,17 @@
           "posting_key": "greenhouse:stripe:8333074",
           "title": "Master's Machine Learning Engineer, Intern",
           "verdict": "relevant"
+        },
+        {
+          "filter_decision": "reject",
+          "filter_reasons": [
+            "known nonmatching location (no L01-L05)"
+          ],
+          "location": "London, United Kingdom",
+          "override_reason": "",
+          "posting_key": "lever:palantir:ff1029bd-bb6d-4d78-a03e-5f9744d0b798",
+          "title": "Forward Deployed AI Engineer",
+          "verdict": "relevant"
         }
       ],
       "n": 12,
@@ -444,31 +484,14 @@
       "relevant": 6
     },
     "random_reject": {
+      "checklist": {
+        "all_yes": 9,
+        "answered": 30,
+        "failed_family": 10,
+        "failed_location": 8,
+        "failed_seniority": 3
+      },
       "errors": [
-        {
-          "filter_decision": "reject",
-          "filter_reasons": [
-            "no role word R01-R10 in the title",
-            "known nonmatching location (no L01-L05)"
-          ],
-          "location": "Palo Alto, CA",
-          "override_reason": "",
-          "posting_key": "lever:palantir:f221738b-e97c-4ce3-a12a-17ada2b855e4",
-          "title": "Software Engineer, Internship - Infrastructure",
-          "verdict": "relevant"
-        },
-        {
-          "filter_decision": "reject",
-          "filter_reasons": [
-            "no role word R01-R10 in the title",
-            "known nonmatching location (no L01-L05)"
-          ],
-          "location": "Palo Alto, CA",
-          "override_reason": "",
-          "posting_key": "lever:palantir:1ef0cb77-03a2-4b60-b61d-ace924ef06e7",
-          "title": "Corporate Counsel",
-          "verdict": "relevant"
-        },
         {
           "filter_decision": "reject",
           "filter_reasons": [
@@ -480,6 +503,19 @@
           "override_reason": "",
           "posting_key": "greenhouse:stripe:8414351",
           "title": "Product Manager, Stripe Business Network",
+          "verdict": "relevant"
+        },
+        {
+          "filter_decision": "reject",
+          "filter_reasons": [
+            "no role word R01-R10 in the title",
+            "known nonmatching location (no L01-L05)",
+            "E01: minimum required experience 8 years (> 5)"
+          ],
+          "location": "Singapore",
+          "override_reason": "",
+          "posting_key": "greenhouse:stripe:8336062",
+          "title": "Deal Strategist, APAC",
           "verdict": "relevant"
         },
         {
@@ -533,17 +569,6 @@
         {
           "filter_decision": "reject",
           "filter_reasons": [
-            "no role word R01-R10 in the title"
-          ],
-          "location": "New York, NY",
-          "override_reason": "",
-          "posting_key": "lever:palantir:1a581b97-ce5b-4b4c-84b0-dd54cf8cfe14",
-          "title": "Corporate Counsel",
-          "verdict": "relevant"
-        },
-        {
-          "filter_decision": "reject",
-          "filter_reasons": [
             "exclusion term in the title: X06 'Manager'",
             "no role word R01-R10 in the title",
             "E01: minimum required experience 7 years (> 5)"
@@ -552,19 +577,6 @@
           "override_reason": "",
           "posting_key": "greenhouse:stripe:8331124",
           "title": "Product Marketing Manager, Subscriptions",
-          "verdict": "relevant"
-        },
-        {
-          "filter_decision": "reject",
-          "filter_reasons": [
-            "exclusion term in the title: X07 'Lead'",
-            "no role word R01-R10 in the title",
-            "E01: minimum required experience 12 years (> 5)"
-          ],
-          "location": "San Francisco; New York City; Seattle",
-          "override_reason": "",
-          "posting_key": "greenhouse:stripe:8224607",
-          "title": "Global Industry Lead, Healthcare",
           "verdict": "relevant"
         },
         {
@@ -582,208 +594,101 @@
         {
           "filter_decision": "reject",
           "filter_reasons": [
-            "exclusion term in the title: X06 'Manager'",
             "no role word R01-R10 in the title",
-            "known nonmatching location (no L01-L05)",
-            "E01: minimum required experience 6 years (> 5)"
+            "known nonmatching location (no L01-L05)"
           ],
-          "location": "Canada",
+          "location": "San Francisco, California",
           "override_reason": "",
-          "posting_key": "greenhouse:stripe:8283778",
-          "title": "Program Manager, Brand Studio",
-          "verdict": "relevant"
-        },
-        {
-          "filter_decision": "reject",
-          "filter_reasons": [
-            "no role word R01-R10 in the title"
-          ],
-          "location": "Remote",
-          "override_reason": "",
-          "posting_key": "lever:lever:620b7586-d44a-4e25-8740-d5b5f3947ef6",
-          "title": "Professional Services Consultant",
-          "verdict": "relevant"
-        },
-        {
-          "filter_decision": "reject",
-          "filter_reasons": [
-            "no role word R01-R10 in the title"
-          ],
-          "location": "Chicago, Seattle",
-          "override_reason": "",
-          "posting_key": "greenhouse:stripe:8245638",
-          "title": "User Escalation Specialist",
+          "posting_key": "ashby:notion:10437426-14c8-4c45-8075-67959ce80393",
+          "title": "Forward Deployed Engineer, GTM, AMER",
           "verdict": "relevant"
         }
       ],
       "n": 30,
-      "not_relevant": 16,
-      "overrides": 0,
-      "relevant": 14
+      "not_relevant": 21,
+      "overrides": 6,
+      "relevant": 9
     }
   },
-  "overrides": [],
+  "overrides": [
+    {
+      "group": "close_call_keep",
+      "override_reason": "Works with location",
+      "posting_key": "lever:palantir:636fc05c-d348-4a06-be51-597cb9e07488",
+      "title": "Forward Deployed AI Engineer",
+      "verdict": "relevant"
+    },
+    {
+      "group": "close_call_keep",
+      "override_reason": "yes",
+      "posting_key": "greenhouse:stripe:8187574",
+      "title": "Machine Learning Engineer, Transaction Risk",
+      "verdict": "relevant"
+    },
+    {
+      "group": "close_call_keep",
+      "override_reason": "yes",
+      "posting_key": "greenhouse:stripe:8243617",
+      "title": "Machine Learning Engineer, Radar",
+      "verdict": "relevant"
+    },
+    {
+      "group": "random_reject",
+      "override_reason": "location",
+      "posting_key": "greenhouse:stripe:7554002",
+      "title": "Payments Fraud Investigator",
+      "verdict": "not_relevant"
+    },
+    {
+      "group": "random_reject",
+      "override_reason": "loation",
+      "posting_key": "lever:palantir:f221738b-e97c-4ce3-a12a-17ada2b855e4",
+      "title": "Software Engineer, Internship - Infrastructure",
+      "verdict": "not_relevant"
+    },
+    {
+      "group": "random_reject",
+      "override_reason": "location",
+      "posting_key": "ashby:notion:4703011f-01cf-4561-8a5a-40bd8e655264",
+      "title": "Solutions Consultant, Mid Market, UKI",
+      "verdict": "not_relevant"
+    },
+    {
+      "group": "random_reject",
+      "override_reason": "Locaition and language",
+      "posting_key": "greenhouse:stripe:8188088",
+      "title": "Account Executive Product - Billing (Japanese Fluency)",
+      "verdict": "not_relevant"
+    },
+    {
+      "group": "random_reject",
+      "override_reason": "Loc",
+      "posting_key": "greenhouse:stripe:8330801",
+      "title": "Enterprise Account Executive, Hunter",
+      "verdict": "not_relevant"
+    },
+    {
+      "group": "random_reject",
+      "override_reason": "position",
+      "posting_key": "lever:palantir:1ef0cb77-03a2-4b60-b61d-ace924ef06e7",
+      "title": "Corporate Counsel",
+      "verdict": "not_relevant"
+    }
+  ],
   "random_reject_miss": {
     "ci95": [
-      0.2834180791835371,
-      0.6567447618392659
+      0.147345184754701,
+      0.49395904146255376
     ],
     "count_range_in_frame": [
-      352.0052543459531,
-      815.6769942043683
+      183.00271946533863,
+      613.4971294964918
     ],
     "frame": 1242,
-    "k": 14,
+    "k": 9,
     "n": 30,
-    "rate": 0.4666666666666667,
+    "rate": 0.3,
     "rejects_in_run": 1282
   },
-  "section0_consistency": [
-    {
-      "group": "random_reject",
-      "location": "Palo Alto, CA",
-      "location_state": "nonmatch",
-      "posting_key": "lever:palantir:f221738b-e97c-4ce3-a12a-17ada2b855e4",
-      "section0_title_words": [],
-      "title": "Software Engineer, Internship - Infrastructure"
-    },
-    {
-      "group": "random_reject",
-      "location": "Palo Alto, CA",
-      "location_state": "nonmatch",
-      "posting_key": "lever:palantir:1ef0cb77-03a2-4b60-b61d-ace924ef06e7",
-      "section0_title_words": [],
-      "title": "Corporate Counsel"
-    },
-    {
-      "group": "random_reject",
-      "location": "NYC, SSF, SEA, Chicago, Toronto, US-Remote",
-      "location_state": "match",
-      "posting_key": "greenhouse:stripe:8414351",
-      "section0_title_words": [
-        "manager"
-      ],
-      "title": "Product Manager, Stripe Business Network"
-    },
-    {
-      "group": "random_reject",
-      "location": "US-Seattle, US-Chicago",
-      "location_state": "match",
-      "posting_key": "greenhouse:stripe:8275259",
-      "section0_title_words": [
-        "manager"
-      ],
-      "title": "Manager, Integration Engineering"
-    },
-    {
-      "group": "random_reject",
-      "location": "New York City, San Francisco, Seattle",
-      "location_state": "match",
-      "posting_key": "greenhouse:stripe:8238489",
-      "section0_title_words": [
-        "manager"
-      ],
-      "title": "Engineering Manager, Self Serve Direct Onboarding"
-    },
-    {
-      "group": "random_reject",
-      "location": "Washington, D.C.",
-      "location_state": "nonmatch",
-      "posting_key": "lever:palantir:e6ff8bf2-135e-474d-ad37-24f490ae1dd2",
-      "section0_title_words": [],
-      "title": "Forward Deployed Software Engineer, Internship - US Government"
-    },
-    {
-      "group": "random_reject",
-      "location": "New York, San Francisco, Seattle, Remote",
-      "location_state": "match",
-      "posting_key": "greenhouse:stripe:8331124",
-      "section0_title_words": [
-        "manager"
-      ],
-      "title": "Product Marketing Manager, Subscriptions"
-    },
-    {
-      "group": "random_reject",
-      "location": "San Francisco; New York City; Seattle",
-      "location_state": "match",
-      "posting_key": "greenhouse:stripe:8224607",
-      "section0_title_words": [
-        "lead"
-      ],
-      "title": "Global Industry Lead, Healthcare"
-    },
-    {
-      "group": "random_reject",
-      "location": "North America",
-      "location_state": "nonmatch",
-      "posting_key": "ashby:linear:d062065e-05bb-42ce-a430-ec205695cc2e",
-      "section0_title_words": [],
-      "title": "Product Support Specialist, Pacific/Mountain Time"
-    },
-    {
-      "group": "random_reject",
-      "location": "Canada",
-      "location_state": "nonmatch",
-      "posting_key": "greenhouse:stripe:8283778",
-      "section0_title_words": [
-        "manager"
-      ],
-      "title": "Program Manager, Brand Studio"
-    },
-    {
-      "group": "random_reject",
-      "location": "Remote",
-      "location_state": "bare_remote",
-      "posting_key": "lever:lever:620b7586-d44a-4e25-8740-d5b5f3947ef6",
-      "section0_title_words": [],
-      "title": "Professional Services Consultant"
-    },
-    {
-      "group": "near_decision",
-      "location": "Chicago",
-      "location_state": "nonmatch",
-      "posting_key": "greenhouse:stripe:8144196",
-      "section0_title_words": [],
-      "title": "AI Engineer"
-    },
-    {
-      "group": "near_decision",
-      "location": "New York, Seattle, South San Francisco HQ",
-      "location_state": "match",
-      "posting_key": "greenhouse:stripe:8194283",
-      "section0_title_words": [
-        "intern"
-      ],
-      "title": "PhD Data Scientist, Intern"
-    },
-    {
-      "group": "near_decision",
-      "location": "San Francisco",
-      "location_state": "nonmatch",
-      "posting_key": "greenhouse:stripe:8224915",
-      "section0_title_words": [],
-      "title": "Machine Learning Engineer, Growth Platform"
-    },
-    {
-      "group": "near_decision",
-      "location": "San Francisco, New York City, Seattle",
-      "location_state": "match",
-      "posting_key": "greenhouse:stripe:8328662",
-      "section0_title_words": [
-        "intern"
-      ],
-      "title": "PhD Machine Learning Engineer, Intern"
-    },
-    {
-      "group": "near_decision",
-      "location": "San Francisco, New York City, Seattle",
-      "location_state": "match",
-      "posting_key": "greenhouse:stripe:8333074",
-      "section0_title_words": [
-        "intern"
-      ],
-      "title": "Master's Machine Learning Engineer, Intern"
-    }
-  ]
+  "section0_consistency": []
 }

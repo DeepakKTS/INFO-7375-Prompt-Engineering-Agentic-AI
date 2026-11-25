@@ -2,67 +2,65 @@
 
 | Group | Audited | Judged relevant | Judged not_relevant | Filter errors | OVERRIDEs |
 |---|---|---|---|---|---|
-| close_call_keep | 3 | 3/3 | 0/3 | 0/3 | 0/3 |
-| random_reject | 30 | 14/30 | 16/30 | 14/30 | 0/30 |
+| close_call_keep | 3 | 3/3 | 0/3 | 0/3 | 3/3 |
+| random_reject | 30 | 9/30 | 21/30 | 9/30 | 6/30 |
 | near_decision | 12 | 6/12 | 6/12 | 6/12 | 0/12 |
 
-Random rejects: miss rate 14/30 = 0.4667; exact (Clopper-Pearson) 95% interval [0.2834, 0.6567] (jobwatch/stats.py).
-Sampling frame: 1242 rejects (all v1 rejects outside the held-out set; 1282 rejects in the run). Interval times frame: 352.0 to 815.7 relevant postings among the frame's rejects.
+Checklist answers (FILTER.md section 0; the questions stop at the first n, so a later check is not asked):
+
+| Group | Answered with checklist | Failed job family | Failed seniority | Failed location | All three y |
+|---|---|---|---|---|---|
+| close_call_keep | 3/3 | 0/3 | 0/3 | 0/3 | 3/3 |
+| random_reject | 30/30 | 10/30 | 3/30 | 8/30 | 9/30 |
+| near_decision | 12/12 | 4/12 | 0/12 | 2/12 | 6/12 |
+
+Random rejects: miss rate 9/30 = 0.3000; exact (Clopper-Pearson) 95% interval [0.1473, 0.4940] (jobwatch/stats.py).
+Sampling frame: 1242 rejects (all v1 rejects outside the held-out set; 1282 rejects in the run). Interval times frame: 183.0 to 613.5 relevant postings among the frame's rejects.
 
 ## Filter errors
 
-- random_reject: lever:palantir:f221738b-e97c-4ce3-a12a-17ada2b855e4 "Software Engineer, Internship - Infrastructure" (Palo Alto, CA): filter reject (no role word R01-R10 in the title; known nonmatching location (no L01-L05)); verdict relevant
-- random_reject: lever:palantir:1ef0cb77-03a2-4b60-b61d-ace924ef06e7 "Corporate Counsel" (Palo Alto, CA): filter reject (no role word R01-R10 in the title; known nonmatching location (no L01-L05)); verdict relevant
 - random_reject: greenhouse:stripe:8414351 "Product Manager, Stripe Business Network" (NYC, SSF, SEA, Chicago, Toronto, US-Remote): filter reject (exclusion term in the title: X06 'Manager'; no role word R01-R10 in the title; E01: minimum required experience 7 years (> 5)); verdict relevant
+- random_reject: greenhouse:stripe:8336062 "Deal Strategist, APAC" (Singapore): filter reject (no role word R01-R10 in the title; known nonmatching location (no L01-L05); E01: minimum required experience 8 years (> 5)); verdict relevant
 - random_reject: greenhouse:stripe:8275259 "Manager, Integration Engineering" (US-Seattle, US-Chicago): filter reject (exclusion term in the title: X06 'Manager'; no role word R01-R10 in the title); verdict relevant
 - random_reject: greenhouse:stripe:8248415 "Startup Products Strategy & Operations, Product Strategy" (US-Remote): filter reject (no role word R01-R10 in the title); verdict relevant
 - random_reject: greenhouse:stripe:8238489 "Engineering Manager, Self Serve Direct Onboarding" (New York City, San Francisco, Seattle): filter reject (exclusion term in the title: X06 'Manager'; no role word R01-R10 in the title; E01: minimum required experience 8 years (> 5)); verdict relevant
 - random_reject: lever:palantir:e6ff8bf2-135e-474d-ad37-24f490ae1dd2 "Forward Deployed Software Engineer, Internship - US Government" (Washington, D.C.): filter reject (no role word R01-R10 in the title; known nonmatching location (no L01-L05)); verdict relevant
-- random_reject: lever:palantir:1a581b97-ce5b-4b4c-84b0-dd54cf8cfe14 "Corporate Counsel" (New York, NY): filter reject (no role word R01-R10 in the title); verdict relevant
 - random_reject: greenhouse:stripe:8331124 "Product Marketing Manager, Subscriptions" (New York, San Francisco, Seattle, Remote): filter reject (exclusion term in the title: X06 'Manager'; no role word R01-R10 in the title; E01: minimum required experience 7 years (> 5)); verdict relevant
-- random_reject: greenhouse:stripe:8224607 "Global Industry Lead, Healthcare" (San Francisco; New York City; Seattle): filter reject (exclusion term in the title: X07 'Lead'; no role word R01-R10 in the title; E01: minimum required experience 12 years (> 5)); verdict relevant
 - random_reject: ashby:linear:d062065e-05bb-42ce-a430-ec205695cc2e "Product Support Specialist, Pacific/Mountain Time" (North America): filter reject (no role word R01-R10 in the title; known nonmatching location (no L01-L05)); verdict relevant
-- random_reject: greenhouse:stripe:8283778 "Program Manager, Brand Studio" (Canada): filter reject (exclusion term in the title: X06 'Manager'; no role word R01-R10 in the title; known nonmatching location (no L01-L05); E01: minimum required experience 6 years (> 5)); verdict relevant
-- random_reject: lever:lever:620b7586-d44a-4e25-8740-d5b5f3947ef6 "Professional Services Consultant" (Remote): filter reject (no role word R01-R10 in the title); verdict relevant
-- random_reject: greenhouse:stripe:8245638 "User Escalation Specialist" (Chicago, Seattle): filter reject (no role word R01-R10 in the title); verdict relevant
+- random_reject: ashby:notion:10437426-14c8-4c45-8075-67959ce80393 "Forward Deployed Engineer, GTM, AMER" (San Francisco, California): filter reject (no role word R01-R10 in the title; known nonmatching location (no L01-L05)); verdict relevant
 - near_decision: greenhouse:stripe:8144196 "AI Engineer" (Chicago): filter reject (known nonmatching location (no L01-L05)); verdict relevant
-- near_decision: greenhouse:stripe:8194283 "PhD Data Scientist, Intern" (New York, Seattle, South San Francisco HQ): filter reject (exclusion term in the title: X05 'Intern'); verdict relevant
 - near_decision: greenhouse:stripe:8197886 "Machine Learning Engineer, Link" (New York City): filter reject (E01: minimum required experience 6 years (> 5)); verdict relevant
 - near_decision: greenhouse:stripe:8224915 "Machine Learning Engineer, Growth Platform" (San Francisco): filter reject (known nonmatching location (no L01-L05)); verdict relevant
-- near_decision: greenhouse:stripe:8328662 "PhD Machine Learning Engineer, Intern" (San Francisco, New York City, Seattle): filter reject (exclusion term in the title: X05 'Intern'); verdict relevant
+- near_decision: greenhouse:stripe:8243615 "Staff Machine Learning Engineer, Radar" (N/A): filter reject (exclusion term in the title: X02 'Staff'; known nonmatching location (no L01-L05); E01: minimum required experience 10 years (> 5)); verdict relevant
 - near_decision: greenhouse:stripe:8333074 "Master's Machine Learning Engineer, Intern" (San Francisco, New York City, Seattle): filter reject (exclusion term in the title: X05 'Intern'); verdict relevant
+- near_decision: lever:palantir:ff1029bd-bb6d-4d78-a03e-5f9744d0b798 "Forward Deployed AI Engineer" (London, United Kingdom): filter reject (known nonmatching location (no L01-L05)); verdict relevant
 
 ## OVERRIDEs
 
-- none
+- lever:palantir:636fc05c-d348-4a06-be51-597cb9e07488 (close_call_keep) "Forward Deployed AI Engineer": relevant; reason: Works with location
+- greenhouse:stripe:8187574 (close_call_keep) "Machine Learning Engineer, Transaction Risk": relevant; reason: yes
+- greenhouse:stripe:8243617 (close_call_keep) "Machine Learning Engineer, Radar": relevant; reason: yes
+- greenhouse:stripe:7554002 (random_reject) "Payments Fraud Investigator": not_relevant; reason: location
+- lever:palantir:f221738b-e97c-4ce3-a12a-17ada2b855e4 (random_reject) "Software Engineer, Internship - Infrastructure": not_relevant; reason: loation
+- ashby:notion:4703011f-01cf-4561-8a5a-40bd8e655264 (random_reject) "Solutions Consultant, Mid Market, UKI": not_relevant; reason: location
+- greenhouse:stripe:8188088 (random_reject) "Account Executive Product - Billing (Japanese Fluency)": not_relevant; reason: Locaition and language
+- greenhouse:stripe:8330801 (random_reject) "Enterprise Account Executive, Hunter": not_relevant; reason: Loc
+- lever:palantir:1ef0cb77-03a2-4b60-b61d-ace924ef06e7 (random_reject) "Corporate Counsel": not_relevant; reason: position
 
 ## Verdicts of relevant without an OVERRIDE where a mechanical reading of FILTER.md section 0 differs
 
-A title word from the section 0 seniority list (intern, staff, principal, director, lead, head, manager), or a location that is not Boston, New York/NYC, Seattle or US-qualified Remote (location_state as the filter reads it). This is a check of the rule's words, not a judgment of the posting; section 0 says the text takes priority over the title.
+A title word from the section 0 seniority list (intern, staff, principal, director, lead, head, manager), or a location that is not Boston, New York/NYC, Seattle or US-qualified Remote (location_state as the filter reads it). This is a check of the rule's words, not a judgment of the posting; section 0 says the text takes priority over the title. Rows answered with the checklist are not checked here.
 
-- lever:palantir:f221738b-e97c-4ce3-a12a-17ada2b855e4 (random_reject) "Software Engineer, Internship - Infrastructure" (Palo Alto, CA): title words none; location nonmatch
-- lever:palantir:1ef0cb77-03a2-4b60-b61d-ace924ef06e7 (random_reject) "Corporate Counsel" (Palo Alto, CA): title words none; location nonmatch
-- greenhouse:stripe:8414351 (random_reject) "Product Manager, Stripe Business Network" (NYC, SSF, SEA, Chicago, Toronto, US-Remote): title words ['manager']; location match
-- greenhouse:stripe:8275259 (random_reject) "Manager, Integration Engineering" (US-Seattle, US-Chicago): title words ['manager']; location match
-- greenhouse:stripe:8238489 (random_reject) "Engineering Manager, Self Serve Direct Onboarding" (New York City, San Francisco, Seattle): title words ['manager']; location match
-- lever:palantir:e6ff8bf2-135e-474d-ad37-24f490ae1dd2 (random_reject) "Forward Deployed Software Engineer, Internship - US Government" (Washington, D.C.): title words none; location nonmatch
-- greenhouse:stripe:8331124 (random_reject) "Product Marketing Manager, Subscriptions" (New York, San Francisco, Seattle, Remote): title words ['manager']; location match
-- greenhouse:stripe:8224607 (random_reject) "Global Industry Lead, Healthcare" (San Francisco; New York City; Seattle): title words ['lead']; location match
-- ashby:linear:d062065e-05bb-42ce-a430-ec205695cc2e (random_reject) "Product Support Specialist, Pacific/Mountain Time" (North America): title words none; location nonmatch
-- greenhouse:stripe:8283778 (random_reject) "Program Manager, Brand Studio" (Canada): title words ['manager']; location nonmatch
-- lever:lever:620b7586-d44a-4e25-8740-d5b5f3947ef6 (random_reject) "Professional Services Consultant" (Remote): title words none; location bare_remote
-- greenhouse:stripe:8144196 (near_decision) "AI Engineer" (Chicago): title words none; location nonmatch
-- greenhouse:stripe:8194283 (near_decision) "PhD Data Scientist, Intern" (New York, Seattle, South San Francisco HQ): title words ['intern']; location match
-- greenhouse:stripe:8224915 (near_decision) "Machine Learning Engineer, Growth Platform" (San Francisco): title words none; location nonmatch
-- greenhouse:stripe:8328662 (near_decision) "PhD Machine Learning Engineer, Intern" (San Francisco, New York City, Seattle): title words ['intern']; location match
-- greenhouse:stripe:8333074 (near_decision) "Master's Machine Learning Engineer, Intern" (San Francisco, New York City, Seattle): title words ['intern']; location match
+- none
 
 ## False-friend candidates (positive matches in postings judged not_relevant)
 
+- lever:palantir:f221738b-e97c-4ce3-a12a-17ada2b855e4 (random_reject, filter reject): T01 matched "Python" in text [4713:4719]; sentence: "Experience coding in programming languages, such as Java, C++, Python, TypeScript, JavaScript, or similar languages."
 - lever:palantir:79c3f906-622b-4261-8fc6-8af0028caa27 (random_reject, filter reject): T01 matched "Python" in text [3524:3530]; sentence: "Python, R, Matlab, SQL) is a plus."
-- ashby:notion:10437426-14c8-4c45-8075-67959ce80393 (random_reject, filter reject): T01 matched "Python" in text [4148:4154]; sentence: "Proficiency in at least one programming language such as Java, JavaScript, Node.js, SQL, or Python and comfort with writing production-quality code in customer-facing or internal engineering contexts."
-- ashby:notion:10437426-14c8-4c45-8075-67959ce80393 (random_reject, filter reject): T08 matched "LLM" in text [5217:5220]; sentence: "Experience designing or implementing AI-powered workflows, including work with MCPs, APIs, LLM applications, prompt engineering, retrieval/RAG systems or workflow orchestration."
-- ashby:notion:10437426-14c8-4c45-8075-67959ce80393 (random_reject, filter reject): T14 matched "RAG" in text [5265:5268]; sentence: "Experience designing or implementing AI-powered workflows, including work with MCPs, APIs, LLM applications, prompt engineering, retrieval/RAG systems or workflow orchestration."
+- lever:palantir:1a581b97-ce5b-4b4c-84b0-dd54cf8cfe14 (random_reject, filter reject): L02 matched "New York" in location [0:8]; sentence: "New York, NY"
+- greenhouse:stripe:8224607 (random_reject, filter reject): L02 matched "New York" in location [15:23]; sentence: "San Francisco; New York City; Seattle"
+- lever:lever:620b7586-d44a-4e25-8740-d5b5f3947ef6 (random_reject, filter reject): L05 matched "Remote" in location [0:6]; sentence: "Remote"
+- greenhouse:stripe:8245638 (random_reject, filter reject): L04 matched "Seattle" in location [9:16]; sentence: "Chicago, Seattle"
 - greenhouse:stripe:5601879 (near_decision, filter reject): R05 matched "Data Scientist" in title [0:14]; sentence: "Data Scientist"
 - greenhouse:stripe:5601879 (near_decision, filter reject): T01 matched "Python" in text [2511:2517]; sentence: "Proficiency in SQL and a computing language such as Python or R"
 - greenhouse:stripe:5601879 (near_decision, filter reject): T06 matched "machine learning" in text [825:841]; sentence: "We're looking for data scientists with a passion for analyzing data, building machine learning and statistical models, and running experiments to drive impact."
@@ -71,21 +69,21 @@ A title word from the section 0 seniority list (intern, staff, principal, direct
 - greenhouse:stripe:8043052 (near_decision, filter reject): T01 matched "Python" in text [2646:2652]; sentence: "Proficiency in SQL and a computing language such as Python or R"
 - greenhouse:stripe:8043052 (near_decision, filter reject): T06 matched "machine learning" in text [825:841]; sentence: "We’re looking for data scientists with a passion for analyzing data, building machine learning and statistical models, and running experiments to drive impact."
 - greenhouse:stripe:8043052 (near_decision, filter reject): T12 matched "inference" in text [2137:2146]; sentence: "As data scientists at Stripe, our mission is to ensure that company strategy, products, and user interactions make smart use of our rich data using techniques like machine learning, statistical modeling, causal inference, optimization, experimentation, and all forms of analytics."
+- greenhouse:stripe:8194283 (near_decision, filter reject): R05 matched "Data Scientist" in title [4:18]; sentence: "PhD Data Scientist, Intern"
+- greenhouse:stripe:8194283 (near_decision, filter reject): L02 matched "New York" in location [0:8]; sentence: "New York, Seattle, South San Francisco HQ"
+- greenhouse:stripe:8194283 (near_decision, filter reject): T01 matched "Python" in text [4068:4074]; sentence: "Using Python or R for data analysis, data processing, visualizations, statistical modeling, machine learning, predictive analytics, automation, and implementing causal inference and experimental analyses"
+- greenhouse:stripe:8194283 (near_decision, filter reject): T06 matched "machine learning" in text [2316:2332]; sentence: "We're looking for data scientists with a passion for analyzing data, building machine learning and statistical models, and running experiments to drive impact."
+- greenhouse:stripe:8194283 (near_decision, filter reject): T12 matched "inference" in text [3973:3982]; sentence: "Applying probability distributions, statistical inference, and hypothesis testing to quantify uncertainty and evaluate business outcomes"
 - greenhouse:stripe:8194285 (near_decision, filter reject): R05 matched "Data Scientist" in title [4:18]; sentence: "PhD Data Scientist, Intern"
 - greenhouse:stripe:8194285 (near_decision, filter reject): T01 matched "Python" in text [4068:4074]; sentence: "Using Python or R for data analysis, data processing, visualizations, statistical modeling, machine learning, predictive analytics, automation, and implementing causal inference and experimental analyses"
 - greenhouse:stripe:8194285 (near_decision, filter reject): T06 matched "machine learning" in text [2316:2332]; sentence: "We're looking for data scientists with a passion for analyzing data, building machine learning and statistical models, and running experiments to drive impact."
 - greenhouse:stripe:8194285 (near_decision, filter reject): T12 matched "inference" in text [3973:3982]; sentence: "Applying probability distributions, statistical inference, and hypothesis testing to quantify uncertainty and evaluate business outcomes"
-- greenhouse:stripe:8243615 (near_decision, filter reject): R01 matched "Machine Learning Engineer" in title [6:31]; sentence: "Staff Machine Learning Engineer, Radar"
-- greenhouse:stripe:8243615 (near_decision, filter reject): T06 matched "machine learning" in text [564:580]; sentence: "The Radar ML team builds the machine learning systems that power Stripe’s Radar fraud and abuse product suite."
-- greenhouse:stripe:8243615 (near_decision, filter reject): T07 matched "deep learning" in text [6956:6969]; sentence: "Experience productionizing modern deep learning or LLM-based approaches, including using LLMs for labeling, investigation, or detection."
-- greenhouse:stripe:8243615 (near_decision, filter reject): T08 matched "LLM" in text [3443:3446]; sentence: "Use graph, sequence, and LLM-based approaches over payment, account, and product-usage data."
-- greenhouse:stripe:8243615 (near_decision, filter reject): T11 matched "model evaluation" in text [5885:5901]; sentence: "Deep expertise in machine learning, statistics, model evaluation, and experiment design, including where labels are noisy, delayed, or scarce."
-- greenhouse:stripe:8243615 (near_decision, filter reject): T12 matched "inference" in text [6228:6237]; sentence: "Experience designing and operating production ML systems at scale, including data and feature pipelines, real-time inference, deployment, and monitoring, and making architecture tradeoffs across them."
+- greenhouse:stripe:8328662 (near_decision, filter reject): R01 matched "Machine Learning Engineer" in title [4:29]; sentence: "PhD Machine Learning Engineer, Intern"
+- greenhouse:stripe:8328662 (near_decision, filter reject): L02 matched "New York" in location [15:23]; sentence: "San Francisco, New York City, Seattle"
+- greenhouse:stripe:8328662 (near_decision, filter reject): T01 matched "Python" in text [2337:2343]; sentence: "Familiarity with languages such as Python, Scala, Spark and libraries such as Pandas, NumPy, and Scikit-learn."
+- greenhouse:stripe:8328662 (near_decision, filter reject): T05 matched "Scikit-learn" in text [2399:2411]; sentence: "Familiarity with languages such as Python, Scala, Spark and libraries such as Pandas, NumPy, and Scikit-learn."
+- greenhouse:stripe:8328662 (near_decision, filter reject): T06 matched "machine learning" in text [649:665]; sentence: "Stripe's Applied ML, Data Science, Risk, and Payments organizations are excited to offer PhD machine learning engineering internships for the summer of 2027."
 - greenhouse:stripe:8328664 (near_decision, filter reject): R01 matched "Machine Learning Engineer" in title [4:29]; sentence: "PhD Machine Learning Engineer, Intern"
 - greenhouse:stripe:8328664 (near_decision, filter reject): T01 matched "Python" in text [2337:2343]; sentence: "Familiarity with languages such as Python, Scala, Spark and libraries such as Pandas, NumPy, and Scikit-learn."
 - greenhouse:stripe:8328664 (near_decision, filter reject): T05 matched "Scikit-learn" in text [2399:2411]; sentence: "Familiarity with languages such as Python, Scala, Spark and libraries such as Pandas, NumPy, and Scikit-learn."
 - greenhouse:stripe:8328664 (near_decision, filter reject): T06 matched "machine learning" in text [649:665]; sentence: "Stripe's Applied ML, Data Science, Risk, and Payments organizations are excited to offer PhD machine learning engineering internships for the summer of 2027."
-- lever:palantir:ff1029bd-bb6d-4d78-a03e-5f9744d0b798 (near_decision, filter reject): R03 matched "AI Engineer" in title [17:28]; sentence: "Forward Deployed AI Engineer"
-- lever:palantir:ff1029bd-bb6d-4d78-a03e-5f9744d0b798 (near_decision, filter reject): T01 matched "Python" in text [2238:2244]; sentence: "Strong coder with demonstrated proficiency in programming languages such as Python, Java, C++, TypeScript/JavaScript, or similar."
-- lever:palantir:ff1029bd-bb6d-4d78-a03e-5f9744d0b798 (near_decision, filter reject): T06 matched "Machine Learning" in text [1928:1944]; sentence: "Strong foundation in Machine Learning basics (Evaluation, Training, Problem Decomposition)."
-- lever:palantir:ff1029bd-bb6d-4d78-a03e-5f9744d0b798 (near_decision, filter reject): T08 matched "LLM" in text [1033:1036]; sentence: "A day’s work may include building LLM workflows on a large scale, interacting with customers to understand their needs and set their AI strategy, but the most impact will be driven by implementing solutions into the real world of our partner's organisations."
