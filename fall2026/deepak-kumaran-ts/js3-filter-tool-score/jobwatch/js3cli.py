@@ -23,6 +23,9 @@ every disk access through jobwatch/tools.py.
     mcp-probe                          stdio stub; logs what a client sends to evidence/mcp/probe/; never replies
     mcp-server --dataset <jsonl> [--version v1]
                                        MCP 2026-07-28 stdio server; reads data/, runs/; writes evidence/mcp/transcripts/
+    experiment-filter | experiment-judge --arm A --run N | experiment-report
+        (each: --dataset <jsonl> --heldout-seed-a A --heldout-seed-b B)
+                                       Phase 6; only experiment-report reads labels/heldout.csv
 """
 import argparse
 import os
@@ -31,7 +34,7 @@ import sys
 from jobwatch.policy import Policy
 from jobwatch.tools import Tools
 
-JS3_COMMANDS = ("dataset", "heldout", "label", "filter", "audit-sheet", "audit-append-near", "audit-stats", "measure-change", "shortlist", "mcp-probe", "mcp-server")
+JS3_COMMANDS = ("dataset", "heldout", "label", "filter", "audit-sheet", "audit-append-near", "audit-stats", "measure-change", "shortlist", "mcp-probe", "mcp-server", "experiment-filter", "experiment-judge", "experiment-report")
 LABEL_FOLDERS = ("labels", "audit", "shortlist")
 
 
@@ -84,6 +87,15 @@ def build_parser():
     ms = sub.add_parser("mcp-server", help="the score_posting tool server (MCP 2026-07-28, stdio)")
     ms.add_argument("--dataset", required=True)
     ms.add_argument("--version", default="v1")
+    for name in ("experiment-filter", "experiment-judge", "experiment-report"):
+        ex = sub.add_parser(name, help="Phase 6 (see jobwatch/experiments.py)")
+        ex.add_argument("--dataset", required=True)
+        ex.add_argument("--heldout-seed-a", type=int, required=True)
+        ex.add_argument("--heldout-seed-b", type=int, required=True)
+        if name == "experiment-judge":
+            ex.add_argument("--arm", required=True, choices=("title_text", "title_only"))
+            ex.add_argument("--run", type=int, required=True)
+            ex.add_argument("--model", default=None)
     return parser
 
 
@@ -267,13 +279,75 @@ def cmd_mcp_server(args):
     return mcp_server.Server(os.getcwd(), args.dataset, args.version).serve(sys.stdin)
 
 
+def _picked(tools, args):
+    from jobwatch import experiments
+
+    lines, _ = _load_dataset(tools, args.dataset)
+    return experiments.heldout_lines(lines, args.heldout_seed_a, args.heldout_seed_b)
+
+
+def _write_json(tools, path, obj):
+    import json
+
+    tools.write_file(path, (json.dumps(obj, indent=2, ensure_ascii=False, sort_keys=True) + "\n").encode("utf-8"))
+
+
+def cmd_experiment_filter(args):
+    from jobwatch import experiments
+
+    tools = tools_for(read_dirs=("data",), write_dirs=("experiments/E1-decisions.json", "experiments/E2-decisions.json"))
+    picked = _picked(tools, args)
+    _write_json(tools, "experiments/E1-decisions.json", experiments.filter_decisions(picked, experiments.e1_arms()))
+    _write_json(tools, "experiments/E2-decisions.json", experiments.filter_decisions(picked, experiments.e2_arms()))
+    print(f"experiment-filter: {len(picked)} held-out postings; experiments/E1-decisions.json, experiments/E2-decisions.json")
+    return 0
+
+
+def cmd_experiment_judge(args):
+    import time
+
+    from jobwatch import claude_judge, experiments
+
+    tools = tools_for(read_dirs=("data", "prompts"), write_dirs=("experiments/E3",))
+    picked = _picked(tools, args)
+    template = tools.read_file("prompts/js3_relevance_v1.md").decode("utf-8")
+    labels = experiments.run_judge(tools, picked, args.arm, args.run, template, args.model or claude_judge.DEFAULT_MODEL, time.time)
+    _write_json(tools, f"experiments/E3/{args.arm}-run{args.run}.json", labels)
+    errors = sum(1 for v in labels.values() if v["error"] or v["label"] is None)
+    print(f"experiment-judge {args.arm} run {args.run}: {len(labels)} calls, {errors} without a usable label")
+    return 0
+
+
+def cmd_experiment_report(args):
+    import json
+
+    from jobwatch import experiments
+
+    tools = tools_for(read_dirs=("data", "labels", "experiments"), write_dirs=("experiments/results.json", "experiments/results.md"))
+    picked = _picked(tools, args)
+    rows = experiments.read_heldout(tools)
+    load = lambda p: json.loads(tools.read_file(p).decode("utf-8"))  # noqa: E731
+    e3 = {}
+    for name in ("title_text-run1", "title_text-run2", "title_only-run1"):
+        try:
+            e3[name] = load(f"experiments/E3/{name}.json")
+        except FileNotFoundError:
+            pass
+    res = experiments.report(rows, picked, load("experiments/E1-decisions.json"), load("experiments/E2-decisions.json"), e3)
+    _write_json(tools, "experiments/results.json", res)
+    tools.write_file("experiments/results.md", experiments.render(res).encode("utf-8"))
+    print("experiment-report: experiments/results.json, experiments/results.md")
+    return 0
+
+
 def main(argv):
     try:
         args = build_parser().parse_args(argv)
     except SystemExit as e:
         return e.code if isinstance(e.code, int) else 2
     try:
-        return {"dataset": cmd_dataset, "heldout": cmd_heldout, "label": cmd_label, "filter": cmd_filter, "audit-sheet": cmd_audit_sheet, "audit-append-near": cmd_audit_append_near, "audit-stats": cmd_audit_stats, "measure-change": cmd_measure_change, "shortlist": cmd_shortlist, "mcp-probe": cmd_mcp_probe, "mcp-server": cmd_mcp_server}[args.command](args)
+        return {"dataset": cmd_dataset, "heldout": cmd_heldout, "label": cmd_label, "filter": cmd_filter, "audit-sheet": cmd_audit_sheet, "audit-append-near": cmd_audit_append_near, "audit-stats": cmd_audit_stats, "measure-change": cmd_measure_change, "shortlist": cmd_shortlist, "mcp-probe": cmd_mcp_probe, "mcp-server": cmd_mcp_server, "experiment-filter": cmd_experiment_filter,
+                "experiment-judge": cmd_experiment_judge, "experiment-report": cmd_experiment_report}[args.command](args)
     except Exception as e:
         print(f"jobwatch: {args.command}: {type(e).__name__}: {e}", file=sys.stderr)
         return 1
