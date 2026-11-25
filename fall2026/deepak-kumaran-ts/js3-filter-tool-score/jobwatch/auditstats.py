@@ -41,14 +41,19 @@ def compute(rows, outputs, lines, comments):
     for r in rows:
         g = groups.setdefault(r["group"], {"n": 0, "relevant": 0, "not_relevant": 0, "errors": [], "overrides": 0,
                                            "checklist": {"answered": 0, "failed_family": 0, "failed_seniority": 0,
-                                                         "failed_location": 0, "all_yes": 0}})
+                                                         "failed_location": 0, "failed_experience": 0, "all_yes": 0}})
         if (r.get("check_family") or "").strip():
             ck = g["checklist"]
+            sen = r.get("check_seniority_title") or r.get("check_seniority") or ""
+            checks = [r.get("check_family"), sen, r.get("check_location")]
+            if "check_experience" in r:
+                checks.append(r.get("check_experience") or "")
             ck["answered"] += 1
             ck["failed_family"] += r.get("check_family") == "n"
-            ck["failed_seniority"] += r.get("check_seniority") == "n"
+            ck["failed_seniority"] += sen == "n"
             ck["failed_location"] += r.get("check_location") == "n"
-            ck["all_yes"] += (r.get("check_family"), r.get("check_seniority"), r.get("check_location")) == ("y", "y", "y")
+            ck["failed_experience"] += r.get("check_experience") == "n"
+            ck["all_yes"] += all(c == "y" for c in checks)
         o = out_by[r["posting_key"]]
         g["n"] += 1
         g[r["verdict"]] += 1
@@ -111,13 +116,13 @@ def render(stats, sheet, version):
             L.append(f"| {g} | {s['n']} | {s['relevant']}/{s['n']} | {s['not_relevant']}/{s['n']} | {len(s['errors'])}/{s['n']} | {s['overrides']}/{s['n']} |")
     if any(s["checklist"]["answered"] for s in stats["groups"].values()):
         L += ["", "Checklist answers (FILTER.md section 0; the questions stop at the first n, so a later check is not asked):", "",
-              "| Group | Answered with checklist | Failed job family | Failed seniority | Failed location | All three y |",
-              "|---|---|---|---|---|---|"]
+              "| Group | Answered with checklist | Failed job family | Failed seniority | Failed location | Failed experience | All checks y |",
+              "|---|---|---|---|---|---|---|"]
         for g in GROUP_ORDER:
             if g in stats["groups"]:
                 c, n = stats["groups"][g]["checklist"], stats["groups"][g]["n"]
                 L.append(f"| {g} | {c['answered']}/{n} | {c['failed_family']}/{c['answered']} | {c['failed_seniority']}/{c['answered']} | "
-                         f"{c['failed_location']}/{c['answered']} | {c['all_yes']}/{c['answered']} |")
+                         f"{c['failed_location']}/{c['answered']} | {c['failed_experience']}/{c['answered']} | {c['all_yes']}/{c['answered']} |")
     m = stats["random_reject_miss"]
     if m:
         lo, hi = m["ci95"]

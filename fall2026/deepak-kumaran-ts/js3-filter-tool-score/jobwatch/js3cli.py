@@ -6,7 +6,8 @@ every disk access through jobwatch/tools.py.
     dataset --run runs/<run-id>        reads runs/; writes data/
     heldout --dataset <jsonl> --seed-a N --seed-b M
                                        reads data/, labels/; writes labels/heldout.csv, data/texts/
-    label [--clear|--checklist] <csv>  reads labels/, audit/, shortlist/, data/; writes the csv's folder
+    label [--clear|--checklist|--family] <csv>
+                                       reads labels/, audit/, shortlist/, data/; writes the csv's folder
     filter --dataset <jsonl> --version v1
                                        reads data/; writes data/filter-<version>.jsonl
     audit-sheet --dataset <jsonl> --filter <jsonl> --seed N --heldout-seed-a A --heldout-seed-b B
@@ -44,6 +45,7 @@ def build_parser():
     lb.add_argument("csv")
     lb.add_argument("--clear", action="store_true", help="empty the answer and reason columns (asks to confirm)")
     lb.add_argument("--checklist", action="store_true", help="answer the three FILTER.md section 0 checks per row")
+    lb.add_argument("--family", action="store_true", help="seniority and location applied mechanically; asks job family (and experience)")
     f = sub.add_parser("filter", help="run a filter version on every posting of a dataset (FILTER.md sections 1-4)")
     f.add_argument("--dataset", required=True)
     f.add_argument("--version", default="v1")
@@ -104,7 +106,7 @@ def cmd_label(args):
     if folder not in LABEL_FOLDERS:
         raise ValueError(f"label: the sheet must be directly in one of {', '.join(LABEL_FOLDERS)}")
     tools = tools_for(read_dirs=("labels", "audit", "shortlist", "data"), write_dirs=(folder,), allow_rewrite=True)
-    return label.clear(tools, args.csv) if args.clear else label.run(tools, args.csv, checklist=args.checklist)
+    return label.clear(tools, args.csv) if args.clear else label.run(tools, args.csv, checklist=args.checklist, family=args.family)
 
 
 def _load_dataset(tools, dataset_path):

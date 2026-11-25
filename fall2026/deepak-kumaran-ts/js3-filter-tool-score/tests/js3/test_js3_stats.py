@@ -73,6 +73,6 @@ def test_audit_stats_counts_checklist_failures_and_skips_the_mechanical_check_fo
     outs = [{"key": r["posting_key"], "decision": "reject", "reasons": ["x"], "matched": []} for r in rows]
     st = auditstats.compute(rows, outs, [], [])
     assert st["groups"]["random_reject"]["checklist"] == {"answered": 3, "failed_family": 1, "failed_seniority": 1,
-                                                          "failed_location": 0, "all_yes": 1}
+                                                          "failed_location": 0, "failed_experience": 0, "all_yes": 1}
     assert st["section0_consistency"] == []
-    assert "| random_reject | 3/3 | 1/3 | 1/3 | 0/3 | 1/3 |" in auditstats.render(st, "x.csv", "v1")
+    assert "| random_reject | 3/3 | 1/3 | 1/3 | 0/3 | 0/3 | 1/3 |" in auditstats.render(st, "x.csv", "v1")

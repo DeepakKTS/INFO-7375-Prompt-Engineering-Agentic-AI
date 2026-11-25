@@ -283,3 +283,100 @@ def test_checklist_on_a_claims_sheet_keeps_the_s_c_i_mode(tmp_path):
     label.run(tools_at(tmp_path, write=("shortlist",), allow_rewrite=True), path, ask=scripted(["s", ""]), out=lambda s: None, checklist=True)
     _, columns, got = sheets.read_sheet(tools_at(tmp_path), path)
     assert columns == cols and got[0]["label"] == "supported"
+
+
+# --- family mode -------------------------------------------------------------------------------
+def family_sheet(tmp_path, specs, folder="audit", answer="verdict", old_checks=False):
+    """specs: [(title, location)]. A one-page SEEDED text per row."""
+    cols = ["posting_key", "group", "title", "location", "text_path"]
+    cols += ["check_family", "check_seniority", "check_location"] if old_checks else []
+    cols += [answer, "override_reason"]
+    rows = [{"posting_key": f"k{i}", "group": "random_reject", "title": t, "location": loc, "text_path": f"data/texts/t{i}.txt",
+             answer: "", "override_reason": "", **({"check_family": "", "check_seniority": "", "check_location": ""} if old_checks else {})}
+            for i, (t, loc) in enumerate(specs)]
+    path = make_sheet(tmp_path, cols, rows, folder=folder, name="fam.csv")
+    for r in rows:
+        (tmp_path / r["text_path"]).write_text("Title: SEEDED\n\nSEEDED body.\n")
+    return path
+
+
+@pytest.mark.parametrize("title,expected", [("ML Engineer", "y"), ("Senior ML Engineer", "y"), ("Senior Staff ML Engineer", "n"),
+                                            ("ML Engineer Intern", "n"), ("Engineering Manager", "n"), ("Head of AI", "n"),
+                                            ("Leadership Program Analyst", "y"), ("Internship, Software", "y")])
+def test_mechanical_seniority_uses_section0_words_as_whole_tokens(title, expected):
+    assert label.seniority_title_check(title)[0] == expected
+
+
+@pytest.mark.parametrize("loc,expected", [("Boston, MA", "y"), ("New York City", "y"), ("NYC", "y"), ("Seattle", "y"),
+                                          ("Remote - US", "y"), ("U.S. Remote", "y"), ("Remote", "n"), ("San Francisco", "n"),
+                                          ("", "n"), ("N/A", "n"), ("Chicago, Seattle", "y")])
+def test_mechanical_location_uses_section0_list(loc, expected):
+    assert label.location_check(loc)[0] == expected
+
+
+def test_family_mode_asks_family_then_experience_only_when_rules_pass(tmp_path):
+    path = family_sheet(tmp_path, [("ML Engineer", "Boston"), ("ML Engineer", "San Francisco"), ("Engineering Manager", "Seattle"),
+                                   ("Account Executive", "NYC"), ("ML Engineer", "New York")])
+    prompts = []
+    replies = iter(["y", "y", "",      # row 1: family y, rules pass, experience y -> relevant
+                    "y", "",           # row 2: location fails mechanically: no experience question
+                    "y", "",           # row 3: seniority fails mechanically
+                    "n", "",           # row 4: family n
+                    "y", "n", ""])     # row 5: experience n
+
+    def ask(p):
+        prompts.append(p)
+        return next(replies)
+    label.run(tools_at(tmp_path, write=("audit",), allow_rewrite=True), path, ask=ask, out=lambda s: None, family=True)
+    _, cols, got = sheets.read_sheet(tools_at(tmp_path), path)
+    assert cols == ["posting_key", "group", "title", "location", "text_path", *label.FAMILY_COLUMNS, "verdict", "override_reason"]
+    assert [(r["check_family"], r["check_seniority_title"], r["check_location"], r["check_experience"], r["verdict"]) for r in got] == [
+        ("y", "y", "y", "y", "relevant"), ("y", "y", "n", "", "not_relevant"), ("y", "n", "y", "", "not_relevant"),
+        ("n", "y", "y", "", "not_relevant"), ("y", "y", "y", "n", "not_relevant")]
+    assert got[0]["check_source"] == "mechanical: seniority_title, location; asked: family, experience"
+    assert got[1]["check_source"] == "mechanical: seniority_title, location; asked: family"
+    asked = [p.strip() for p in prompts if p.strip().endswith("y/n")]
+    assert asked.count(label.FAMILY_Q) == 5 and asked.count(label.EXPERIENCE_Q) == 2
+
+
+def test_family_override_needs_a_reason_of_at_least_15_characters(tmp_path):
+    path = family_sheet(tmp_path, [("Account Executive", "NYC")])
+    label.run(tools_at(tmp_path, write=("audit",), allow_rewrite=True), path, out=lambda s: None, family=True,
+              ask=scripted(["n", "o", "r", "short", "fifteen chars!", "applied ML work in the text body"]))
+    _, _, got = sheets.read_sheet(tools_at(tmp_path), path)
+    assert (got[0]["verdict"], got[0]["override_reason"]) == ("relevant", "applied ML work in the text body")
+
+
+def test_family_mode_replaces_empty_older_check_columns_and_refuses_filled_ones(tmp_path):
+    path = family_sheet(tmp_path, [("ML Engineer", "Boston")], old_checks=True)
+    tools = tools_at(tmp_path, write=("audit",), allow_rewrite=True)
+    label.run(tools, path, ask=scripted(["n", ""]), out=lambda s: None, family=True)
+    _, cols, _ = sheets.read_sheet(tools, path)
+    assert "check_seniority" not in cols and cols.count("check_location") == 1
+    sheet = tmp_path / "audit" / "fam2.csv"
+    sheet.write_bytes(sheets.sheet_bytes([], ["posting_key", "title", "location", "text_path", "check_seniority", "verdict", "override_reason"],
+                                         [{"posting_key": "k", "title": "t", "location": "Boston", "text_path": "data/texts/t0.txt",
+                                           "check_seniority": "y", "verdict": "", "override_reason": ""}]))
+    with pytest.raises(ValueError, match="run label --clear first"):
+        label.run(tools, "audit/fam2.csv", ask=scripted([]), out=lambda s: None, family=True)
+
+
+def test_family_mode_prints_no_filter_output_and_resumes(tmp_path):
+    path = family_sheet(tmp_path, [("ML Engineer", "Boston"), ("Account Executive", "NYC")], folder="labels", answer="label")
+    tools = tools_at(tmp_path, write=("labels",), allow_rewrite=True)
+    out = []
+    label.run(tools, path, ask=scripted(["n", "", "q"]), out=out.append, family=True)
+    label.run(tools, path, ask=scripted(["n", ""]), out=out.append, family=True)
+    _, _, got = sheets.read_sheet(tools, path)
+    assert [r["label"] for r in got] == ["not_relevant", "not_relevant"]
+    assert any("1 of 2 rows answered" in s for s in out)
+    assert "random_reject" not in "\n".join(out)
+
+
+def test_clear_empties_every_check_column(tmp_path):
+    path = family_sheet(tmp_path, [("ML Engineer", "Boston")])
+    tools = tools_at(tmp_path, write=("audit",), allow_rewrite=True)
+    label.run(tools, path, ask=scripted(["y", "y", ""]), out=lambda s: None, family=True)
+    label.clear(tools, path, ask=scripted(["fam.csv"]), out=lambda s: None)
+    _, _, got = sheets.read_sheet(tools, path)
+    assert all(got[0][c] == "" for c in label.FAMILY_COLUMNS + ("verdict", "override_reason"))
