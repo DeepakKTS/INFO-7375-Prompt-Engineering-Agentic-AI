@@ -6,7 +6,9 @@
       "args": [
         "-m",
         "jobwatch",
-        "mcp-probe"
+        "mcp-server",
+        "--dataset",
+        "data/postings-20261125T200226Z.jsonl"
       ],
       "env": {}
     }
