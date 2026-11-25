@@ -21,6 +21,7 @@ With no condition, score = 5 + 2 + topics and the posting is kept when score >= 
 Scores: null for gate rejects and abstentions, and for a reject decided by the score bound under
 an abstention condition (it was never fully scored); the number for every other posting.
 """
+import dataclasses
 import re
 from dataclasses import dataclass, field
 
@@ -46,6 +47,7 @@ class Rules:
     location_weight: int = 2
     topic_weight: int = 1
     threshold: int = T_DEFAULT
+    missing_location_values: tuple = ()   # normalized location strings read as missing (C4)
     extra: dict = field(default_factory=dict)
 
 
@@ -70,6 +72,24 @@ V1 = Rules(
     experience_words=("experience", "experienced"),
 )
 VERSIONS = {"v1": V1}
+
+# Candidate rule changes proposed at Gate 3b, each one change to v1 (FILTER.md section 8).
+CANDIDATES = {
+    "C1": ("add \"Forward Deployed\" as an exclusion term (X10)",
+           dataclasses.replace(V1, version="v1+C1", exclude=V1.exclude + (("X10", "Forward Deployed"),))),
+    "C2": ("add title role patterns R11-R14: \"Software Engineer, Machine Learning\", \"Engineer, Machine Learning\", "
+           "\"Software Engineer, AI\", \"Machine Learning\"",
+           dataclasses.replace(V1, version="v1+C2", roles=V1.roles + (
+               ("R11", "Software Engineer, Machine Learning"), ("R12", "Engineer, Machine Learning"),
+               ("R13", "Software Engineer, AI"), ("R14", "Machine Learning")))),
+    "C3": ("replace T12 \"Inference\" with \"model inference\"",
+           dataclasses.replace(V1, version="v1+C3", topics=tuple(
+               (rid, "model inference" if rid == "T12" else term) for rid, term in V1.topics))),
+    "C4": ("treat a location of \"N/A\" as missing (I cannot tell)",
+           dataclasses.replace(V1, version="v1+C4", missing_location_values=("n/a",))),
+    "C5": ("add \"Internship\" as an exclusion term next to X05 Intern (X05b)",
+           dataclasses.replace(V1, version="v1+C5", exclude=V1.exclude + (("X05b", "Internship"),))),
+}
 
 
 # --- tokens with spans (the JS1 tokenization, positions kept) -----------------------------------
@@ -155,7 +175,7 @@ def primary_location(line):
 def location_status(line, rules):
     """("missing", None) | ("bare_remote", match) | ("match", match) | ("nonmatch", None)."""
     loc = primary_location(line)
-    if loc is None or not js1_tokens(loc):
+    if loc is None or not js1_tokens(loc) or loc.strip().lower() in rules.missing_location_values:
         return "missing", None
     spans = token_spans(loc)
     for rule_id, term in rules.locations:

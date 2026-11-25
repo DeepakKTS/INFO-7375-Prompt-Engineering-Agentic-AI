@@ -16,6 +16,8 @@ every disk access through jobwatch/tools.py.
                                        reads data/, audit/; rewrites the sheet with the near-decision rows appended
     audit-stats --sheet <csv> --filter <jsonl> --dataset <jsonl>
                                        reads data/, audit/; writes audit/<sheet>-stats.json and -facts.md
+    measure-change --change C1 --sheet <csv> --dataset <jsonl>
+                                       reads data/, audit/; writes audit/changes/<change>.json and .md
 """
 import argparse
 import os
@@ -24,7 +26,7 @@ import sys
 from jobwatch.policy import Policy
 from jobwatch.tools import Tools
 
-JS3_COMMANDS = ("dataset", "heldout", "label", "filter", "audit-sheet", "audit-append-near", "audit-stats")
+JS3_COMMANDS = ("dataset", "heldout", "label", "filter", "audit-sheet", "audit-append-near", "audit-stats", "measure-change")
 LABEL_FOLDERS = ("labels", "audit", "shortlist")
 
 
@@ -65,6 +67,10 @@ def build_parser():
     st.add_argument("--sheet", required=True)
     st.add_argument("--filter", required=True)
     st.add_argument("--dataset", required=True)
+    mc = sub.add_parser("measure-change", help="measure one candidate rule change on the audit rows only")
+    mc.add_argument("--change", required=True)
+    mc.add_argument("--sheet", required=True)
+    mc.add_argument("--dataset", required=True)
     return parser
 
 
@@ -185,13 +191,24 @@ def cmd_audit_stats(args):
     return 0
 
 
+def cmd_measure_change(args):
+    from jobwatch import measure
+
+    tools = tools_for(read_dirs=("data", "audit"), write_dirs=(f"audit/changes/{args.change}.json", f"audit/changes/{args.change}.md"))
+    lines, _ = _load_dataset(tools, args.dataset)
+    m = measure.run(tools, args.change, args.sheet, lines)
+    print(f"measure-change {args.change}: errors {m['errors_before']} -> {m['errors_after']} of {m['audit_rows']}; "
+          f"fixed {len(m['fixed'])}, created {len(m['created'])}; {m['criterion_result']}")
+    return 0
+
+
 def main(argv):
     try:
         args = build_parser().parse_args(argv)
     except SystemExit as e:
         return e.code if isinstance(e.code, int) else 2
     try:
-        return {"dataset": cmd_dataset, "heldout": cmd_heldout, "label": cmd_label, "filter": cmd_filter, "audit-sheet": cmd_audit_sheet, "audit-append-near": cmd_audit_append_near, "audit-stats": cmd_audit_stats}[args.command](args)
+        return {"dataset": cmd_dataset, "heldout": cmd_heldout, "label": cmd_label, "filter": cmd_filter, "audit-sheet": cmd_audit_sheet, "audit-append-near": cmd_audit_append_near, "audit-stats": cmd_audit_stats, "measure-change": cmd_measure_change}[args.command](args)
     except Exception as e:
         print(f"jobwatch: {args.command}: {type(e).__name__}: {e}", file=sys.stderr)
         return 1
