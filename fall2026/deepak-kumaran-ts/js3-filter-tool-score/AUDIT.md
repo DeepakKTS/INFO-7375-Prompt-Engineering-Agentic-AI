@@ -9,7 +9,9 @@ Job-Search Agent 3. Facts in sections 1 to 6 were written by Claude Code (claude
 - Verdicts, three passes, all Deepak's, all 45 rows each time:
   1. First pass, committed in ad58e97. Cleared after the section 0 consistency check (first run, commit 9a055be) found mis-keys: Deepak reported he had likely used r as "reject". The labeler then gained a hint on every row and a `--clear` option (commit aadf062).
   2. Second pass, committed in 2c9665e: 5 of 45 rows differed from the first (commit 0ffa01e holds its facts). Deepak reported it still had errors.
-  3. Third pass, used everywhere below: cleared and relabeled with `python -m jobwatch label --checklist`, which asks the three FILTER.md section 0 checks per row and derives the verdict from them (commit 000a284), committed in 65c9863. 13 of 45 verdicts differ from the second pass.
+  3. Third pass, final, used everywhere below: cleared and relabeled with `python -m jobwatch label --checklist`, which asks the three FILTER.md section 0 checks per row and derives the verdict from them (commit 000a284), committed in 65c9863. 13 of 45 verdicts differ from the second pass. In this pass 15 rows have a check answer that contradicts the question's own wording: the seniority answer is y on 8 rows whose titles contain a word the question names (Manager 4, Intern 3, Staff 1), and the location answer is y on 8 rows whose location is not one the question names (Singapore, Washington D.C., North America, San Francisco 2, Chicago, London, N/A); one row (Staff Machine Learning Engineer, Radar) has both. Found by a scratch comparison of `audit/audit-v1.csv` at 65c9863 with the question texts in `jobwatch/label.py`; not computed by `audit-stats`, which by Deepak's decision does not check checklist rows.
+  4. A fourth pass with `python -m jobwatch label --family` (seniority and location applied mechanically, commits f0348bd and 76f7bad) was started by Deepak and stopped after 4 of 45 rows; it was not committed and is not used. Deepak then decided not to relabel again, so the third pass is final. The Phase 3d measurements use a byte-identical copy of the committed third pass, `audit/snapshots/audit-v1@65c9863.csv` (commit a090720).
+- The first two passes were replaced because answers contradicted the labeling rule's wording; the final third pass still has the 15 contradicting answers above, and every number below rests on it as committed.
 - Facts: `python -m jobwatch audit-stats` wrote `audit/audit-v1-stats.json` and `audit/audit-v1-facts.md`; `scripts/clopper_pearson_check.py 9 30` wrote `audit/audit-v1-ci-check.txt` (commit fb02ee4). Earlier passes' versions of these files are in commits 9a055be and 0ffa01e.
 
 | Group (FILTER.md section 2) | Asked | Drawn | Pool | Note |
@@ -71,6 +73,22 @@ Sentences in which a candidate matched, quoted from the facts file:
 - R05 "Data Scientist" in the titles "Data Scientist" (greenhouse:stripe:5601879, 8043052) and "PhD Data Scientist, Intern" (greenhouse:stripe:8194283, 8194285).
 
 All 12 postings were rejected by v1 for other reasons, so none of these matches changed a decision in this sample.
+
+## 6b. Rule changes measured on the audit rows (Phase 3d)
+
+Five candidate changes, each one change to v1, measured with `python -m jobwatch measure-change` on the 45 audit rows only (never the held-out set) against the final verdicts, and decided by Deepak's criterion set at Gate 3b before measuring: adopt only if the change fixes at least one filter error and creates none (`audit/changes/C1.md` to `C5.md`; FILTER.md section 8).
+
+| Change | Errors on the 45 rows, v1 → change | Fixed | Created | Result |
+|---|---|---|---|---|
+| C1: "Forward Deployed" as an exclusion term | 15 → 16 | 0 | 1 (the kept "Forward Deployed AI Engineer", New York, judged relevant) | rejected |
+| C2: title role patterns R11-R14 | 15 → 15 | 0 | 0 | rejected |
+| C3: T12 "Inference" → "model inference" | 15 → 15 | 0 | 0 | rejected |
+| C4: location "N/A" read as missing | 15 → 15 | 0 | 0 | rejected |
+| C5: "Internship" as an exclusion term | 15 → 15 | 0 | 0 | rejected |
+
+C2's patterns, against the audited titles (`audit/changes/C2.md`): "Software Engineer, Machine Learning", "Engineer, Machine Learning" and "Software Engineer, AI" match no audited title; "Machine Learning" matches 8 titles, all of which already match R01 "Machine Learning Engineer". No audit miss has a title of the form the patterns describe. C5's "Internship" matches 2 audited titles, both already rejected. C4's one "N/A" row (Staff Machine Learning Engineer, Radar) is already rejected by X02 Staff.
+
+No change was adopted, so the final filter version is v1.
 
 ## 7. What this sample can honestly show
 
