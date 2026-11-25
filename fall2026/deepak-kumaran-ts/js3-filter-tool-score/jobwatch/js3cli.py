@@ -9,6 +9,8 @@ every disk access through jobwatch/tools.py.
     label <csv>                        reads labels/, audit/, shortlist/, data/; writes the csv's folder
     filter --dataset <jsonl> --version v1
                                        reads data/; writes data/filter-<version>.jsonl
+    audit-sheet --dataset <jsonl> --filter <jsonl> --seed N --heldout-seed-a A --heldout-seed-b B
+                                       reads data/; writes audit/audit-<version>.csv, data/texts/
 """
 import argparse
 import os
@@ -17,7 +19,7 @@ import sys
 from jobwatch.policy import Policy
 from jobwatch.tools import Tools
 
-JS3_COMMANDS = ("dataset", "heldout", "label", "filter")
+JS3_COMMANDS = ("dataset", "heldout", "label", "filter", "audit-sheet")
 LABEL_FOLDERS = ("labels", "audit", "shortlist")
 
 
@@ -39,6 +41,12 @@ def build_parser():
     f = sub.add_parser("filter", help="run a filter version on every posting of a dataset (FILTER.md sections 1-4)")
     f.add_argument("--dataset", required=True)
     f.add_argument("--version", default="v1")
+    a = sub.add_parser("audit-sheet", help="draw the reject-audit sample of one filter output, once")
+    a.add_argument("--dataset", required=True)
+    a.add_argument("--filter", required=True)
+    a.add_argument("--seed", type=int, required=True)
+    a.add_argument("--heldout-seed-a", type=int, required=True)
+    a.add_argument("--heldout-seed-b", type=int, required=True)
     return parser
 
 
@@ -114,13 +122,33 @@ def cmd_filter(args):
     return 0
 
 
+def _load_jsonl(tools, path):
+    import json
+
+    return [json.loads(x) for x in tools.read_file(path).decode("utf-8").splitlines() if x.strip()]
+
+
+def cmd_audit_sheet(args):
+    from jobwatch import audit
+
+    run_id = _run_id_of(args.dataset)
+    tools = tools_for(read_dirs=("data", "audit"), write_dirs=("audit", "data/texts"))
+    lines, _ = _load_dataset(tools, args.dataset)
+    outputs = _load_jsonl(tools, args.filter)
+    version = outputs[0]["version"]
+    hk = audit.heldout_keys(lines, args.heldout_seed_a, args.heldout_seed_b)
+    groups, pools, path = audit.write_sheet(tools, lines, outputs, run_id, version, args.seed, hk)
+    print(f"audit-sheet: {path}: " + "; ".join(f"{g} {len(groups[g])} (pool {pools[g]})" for g in audit.SIZES))
+    return 0
+
+
 def main(argv):
     try:
         args = build_parser().parse_args(argv)
     except SystemExit as e:
         return e.code if isinstance(e.code, int) else 2
     try:
-        return {"dataset": cmd_dataset, "heldout": cmd_heldout, "label": cmd_label, "filter": cmd_filter}[args.command](args)
+        return {"dataset": cmd_dataset, "heldout": cmd_heldout, "label": cmd_label, "filter": cmd_filter, "audit-sheet": cmd_audit_sheet}[args.command](args)
     except Exception as e:
         print(f"jobwatch: {args.command}: {type(e).__name__}: {e}", file=sys.stderr)
         return 1
