@@ -4,6 +4,9 @@ Each command builds its own Policy naming exactly the folders it may read and wr
 every disk access through jobwatch/tools.py.
 
     dataset --run runs/<run-id>        reads runs/; writes data/
+    heldout --dataset <jsonl> --seed-a N --seed-b M
+                                       reads data/, labels/; writes labels/heldout.csv, data/texts/
+    label <csv>                        reads labels/, audit/, shortlist/, data/; writes the csv's folder
 """
 import argparse
 import os
@@ -12,7 +15,8 @@ import sys
 from jobwatch.policy import Policy
 from jobwatch.tools import Tools
 
-JS3_COMMANDS = ("dataset",)
+JS3_COMMANDS = ("dataset", "heldout", "label")
+LABEL_FOLDERS = ("labels", "audit", "shortlist")
 
 
 def tools_for(read_dirs, write_dirs=(), root=None, **kw):
@@ -24,6 +28,12 @@ def build_parser():
     sub = parser.add_subparsers(dest="command", required=True)
     d = sub.add_parser("dataset", help="build data/postings-<run-id>.jsonl from a committed run")
     d.add_argument("--run", required=True, help="runs/<run-id>")
+    h = sub.add_parser("heldout", help="draw the sealed held-out set (FILTER.md section 7), once")
+    h.add_argument("--dataset", required=True)
+    h.add_argument("--seed-a", type=int, required=True)
+    h.add_argument("--seed-b", type=int, required=True)
+    lb = sub.add_parser("label", help="label a sheet by hand, one row at a time (Deepak runs this)")
+    lb.add_argument("csv")
     return parser
 
 
@@ -41,13 +51,40 @@ def cmd_dataset(args):
     return 0
 
 
+def _run_id_of(dataset_path):
+    name = os.path.basename(dataset_path)
+    if not (name.startswith("postings-") and name.endswith(".jsonl")):
+        raise ValueError("dataset must be data/postings-<run-id>.jsonl")
+    return name[len("postings-"):-len(".jsonl")]
+
+
+def cmd_heldout(args):
+    from jobwatch import heldout
+
+    tools = tools_for(read_dirs=("data", "labels"), write_dirs=("labels/heldout.csv", "data/texts"))
+    sizes, rows = heldout.run(tools, args.dataset, {"A": args.seed_a, "B": args.seed_b}, _run_id_of(args.dataset))
+    print(f"heldout: {heldout.SHEET}: {len(rows)} rows; stratum A pool {sizes['A']} (seed {args.seed_a}), "
+          f"stratum B pool {sizes['B']} (seed {args.seed_b})")
+    return 0
+
+
+def cmd_label(args):
+    from jobwatch import label
+
+    folder = os.path.dirname(os.path.normpath(args.csv))
+    if folder not in LABEL_FOLDERS:
+        raise ValueError(f"label: the sheet must be directly in one of {', '.join(LABEL_FOLDERS)}")
+    tools = tools_for(read_dirs=("labels", "audit", "shortlist", "data"), write_dirs=(folder,), allow_rewrite=True)
+    return label.run(tools, args.csv)
+
+
 def main(argv):
     try:
         args = build_parser().parse_args(argv)
     except SystemExit as e:
         return e.code if isinstance(e.code, int) else 2
     try:
-        return {"dataset": cmd_dataset}[args.command](args)
+        return {"dataset": cmd_dataset, "heldout": cmd_heldout, "label": cmd_label}[args.command](args)
     except Exception as e:
         print(f"jobwatch: {args.command}: {type(e).__name__}: {e}", file=sys.stderr)
         return 1

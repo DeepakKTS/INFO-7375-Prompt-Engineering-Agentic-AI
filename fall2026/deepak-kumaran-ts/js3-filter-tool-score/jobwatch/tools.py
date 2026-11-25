@@ -121,7 +121,12 @@ def _utc_now():
 
 class Tools:
     def __init__(self, policy, *, transport=None, timeout=10, max_retries=1, approver=None,
-                 on_event=None, wall_clock=_utc_now):
+                 on_event=None, wall_clock=_utc_now, allow_rewrite=False, append_names=(APPEND_ONLY,)):
+        # JS3: allow_rewrite lets one command save the same file more than once (the labeling
+        # helper saves the sheet after each answer); append_names lists the file names that may be
+        # appended to (the tool server's transcript). The defaults keep the JS2 rules.
+        self.allow_rewrite = allow_rewrite
+        self.append_names = tuple(append_names)
         self.policy = policy
         self.transport = transport if transport is not None else build_transport()
         self.timeout = timeout
@@ -217,7 +222,7 @@ class Tools:
         args = {"path": path, "mode": mode}
         decision = self.policy.check("write", path)
 
-        if mode not in ("replace", "append") or (mode == "append" and name != APPEND_ONLY):
+        if mode not in ("replace", "append") or (mode == "append" and name not in self.append_names):
             self._event("write_file", args, decision, "denied: mode")
             raise PolicyDenied(policy_mod.Decision(policy_mod.DENY, "write", path,
                                                    'mode="append" is only for trace.jsonl'))
@@ -235,7 +240,7 @@ class Tools:
             raise PolicyDenied(decision)
 
         real = policy_mod.resolve(path, self.policy.root)
-        if not bookkeeping:
+        if not bookkeeping and not self.allow_rewrite:
             if real in self._writes:
                 self._event("write_file", args, decision, "REPEAT")
                 raise RepeatRefused(("write_file", real))
