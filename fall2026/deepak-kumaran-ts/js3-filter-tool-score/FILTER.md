@@ -39,6 +39,8 @@ Title and location are each normalized as a single field by the same steps, and 
 
 No stemming in v1; this is a known limitation.
 
+Clarifications recorded at Gate 2, before any filter code (they state choices made in the dataset builder, jobwatch/text.py): empty sentences and empty fields are dropped; a sentence ends at the end of a block element, so text before an opening block tag runs on into the next sentence.
+
 Inherited rows come from the JS1 persona file (examples/persona_resume.json, targets.roles, targets.locations, targets.exclude_title_terms). Weights are in section 2.
 
 | ID | Kind | Words or pattern | Matched in | Weight | Origin | Reason (one line) |
@@ -180,3 +182,4 @@ Expected exit: INCOMPLETE (3) because the deliberate failure board fails. Any ot
 
 | Version | Date | Change | Measured on | Before → after | Decision (added, cut, rejected) | Commit |
 |---|---|---|---|---|---|---|
+| v1 | 2026-11-25 | the two clarifications above | not measured (recorded before the filter existed) | n/a | clarification | see git log |
