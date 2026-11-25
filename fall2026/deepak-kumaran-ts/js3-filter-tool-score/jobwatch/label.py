@@ -50,6 +50,9 @@ CHECK_COLUMNS = tuple(c for c, _ in CHECKS)
 # --family mode. The two mechanical checks use FILTER.md section 0's own words, coded here (not
 # imported from the filter): seniority words in the title; the location list in the location field.
 SENIORITY_WORDS = ("Intern", "Staff", "Senior Staff", "Principal", "Director", "Lead", "Head", "Manager")
+# Added from section 0's meaning, not its literal word list: an internship is an Intern role.
+MEANING_WORDS = ("Internship",)
+SENIORITY_SOURCE = "seniority_title (section 0 words, plus Internship from section 0's meaning, not its literal word list)"
 LOCATION_TERMS = ("Boston", "New York", "NYC", "Seattle")
 US_TOKENS = ("us", "usa", "united states", "u s")
 FAMILY_Q = "Job family: is the job itself ML, AI, data science, LLM or applied ML research work? y/n"
@@ -65,7 +68,7 @@ def _has_term(term, text):
 
 def seniority_title_check(title):
     """y when the title has none of the section 0 seniority words (whole tokens)."""
-    hits = [w for w in SENIORITY_WORDS if _has_term(w, title)]
+    hits = [w for w in SENIORITY_WORDS + MEANING_WORDS if _has_term(w, title)]
     return ("n" if hits else "y"), hits
 
 
@@ -211,7 +214,7 @@ def _family_row(row, body, ask, out, header, answer_col, reason_col):
     fam = _ask_choice(ask, FAMILY_Q + " ", {"y", "n", "q"})
     if fam == "q":
         return False
-    exp, source = "", "mechanical: seniority_title, location; asked: family"
+    exp, source = "", f"mechanical: {SENIORITY_SOURCE}, location; asked: family"
     if fam == "y" and sen == "y" and loc == "y":
         exp = _ask_choice(ask, EXPERIENCE_Q + " ", {"y", "n", "q"})
         if exp == "q":

@@ -302,7 +302,8 @@ def family_sheet(tmp_path, specs, folder="audit", answer="verdict", old_checks=F
 
 @pytest.mark.parametrize("title,expected", [("ML Engineer", "y"), ("Senior ML Engineer", "y"), ("Senior Staff ML Engineer", "n"),
                                             ("ML Engineer Intern", "n"), ("Engineering Manager", "n"), ("Head of AI", "n"),
-                                            ("Leadership Program Analyst", "y"), ("Internship, Software", "y")])
+                                            ("Leadership Program Analyst", "y"), ("Internship, Software", "n"),
+                                            ("Software Engineer, Internship - Infrastructure", "n")])
 def test_mechanical_seniority_uses_section0_words_as_whole_tokens(title, expected):
     assert label.seniority_title_check(title)[0] == expected
 
@@ -333,8 +334,9 @@ def test_family_mode_asks_family_then_experience_only_when_rules_pass(tmp_path):
     assert [(r["check_family"], r["check_seniority_title"], r["check_location"], r["check_experience"], r["verdict"]) for r in got] == [
         ("y", "y", "y", "y", "relevant"), ("y", "y", "n", "", "not_relevant"), ("y", "n", "y", "", "not_relevant"),
         ("n", "y", "y", "", "not_relevant"), ("y", "y", "y", "n", "not_relevant")]
-    assert got[0]["check_source"] == "mechanical: seniority_title, location; asked: family, experience"
-    assert got[1]["check_source"] == "mechanical: seniority_title, location; asked: family"
+    assert got[0]["check_source"] == f"mechanical: {label.SENIORITY_SOURCE}, location; asked: family, experience"
+    assert got[1]["check_source"] == f"mechanical: {label.SENIORITY_SOURCE}, location; asked: family"
+    assert "Internship from section 0's meaning, not its literal word list" in got[0]["check_source"]
     asked = [p.strip() for p in prompts if p.strip().endswith("y/n")]
     assert asked.count(label.FAMILY_Q) == 5 and asked.count(label.EXPERIENCE_Q) == 2
 
