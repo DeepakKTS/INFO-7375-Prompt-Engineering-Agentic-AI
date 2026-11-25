@@ -3,6 +3,7 @@
 # close_call_keep: 3 drawn of 5 asked; pool 3; shortfall 2
 # random_reject: 30 drawn of 30 asked; pool 1242
 # random_keep: 0 drawn of 10 asked; pool 0; shortfall 10
+# near_decision: 12 drawn, all of the pool (no sampling); added after measuring v1 (FILTER.md section 2), appended after the groups above; their rows and the audit seed are unchanged.
 # verdict: relevant or not_relevant (FILTER.md section 0). override_reason: only for an OVERRIDE.
 posting_key,group,title,location,url,text_path,verdict,override_reason
 lever:palantir:636fc05c-d348-4a06-be51-597cb9e07488,close_call_keep,Forward Deployed AI Engineer,"New York, NY",https://jobs.lever.co/palantir/636fc05c-d348-4a06-be51-597cb9e07488,data/texts/20261125T200226Z/lever_palantir_636fc05c-d348-4a06-be51-597cb9e07488.txt,,
@@ -38,3 +39,15 @@ greenhouse:stripe:8237526,random_reject,SDC Recruiter,Bengaluru,https://stripe.c
 lever:lever:620b7586-d44a-4e25-8740-d5b5f3947ef6,random_reject,Professional Services Consultant,Remote,https://jobs.eu.lever.co/lever/620b7586-d44a-4e25-8740-d5b5f3947ef6,data/texts/20261125T200226Z/lever_lever_620b7586-d44a-4e25-8740-d5b5f3947ef6.txt,,
 greenhouse:stripe:8326579,random_reject,Strategy and Analytics Business Partner,"Dublin, Ireland",https://stripe.com/jobs/search?gh_jid=8326579,data/texts/20261125T200226Z/greenhouse_stripe_8326579.txt,,
 greenhouse:stripe:8245638,random_reject,User Escalation Specialist,"Chicago, Seattle",https://stripe.com/jobs/search?gh_jid=8245638,data/texts/20261125T200226Z/greenhouse_stripe_8245638.txt,,
+greenhouse:stripe:5601879,near_decision,Data Scientist,N/A,https://stripe.com/jobs/search?gh_jid=5601879,data/texts/20261125T200226Z/greenhouse_stripe_5601879.txt,,
+greenhouse:stripe:8043052,near_decision,Data Scientist,Singapore,https://stripe.com/jobs/search?gh_jid=8043052,data/texts/20261125T200226Z/greenhouse_stripe_8043052.txt,,
+greenhouse:stripe:8144196,near_decision,AI Engineer,Chicago,https://stripe.com/jobs/search?gh_jid=8144196,data/texts/20261125T200226Z/greenhouse_stripe_8144196.txt,,
+greenhouse:stripe:8194283,near_decision,"PhD Data Scientist, Intern","New York, Seattle, South San Francisco HQ",https://stripe.com/jobs/search?gh_jid=8194283,data/texts/20261125T200226Z/greenhouse_stripe_8194283.txt,,
+greenhouse:stripe:8194285,near_decision,"PhD Data Scientist, Intern",Toronto,https://stripe.com/jobs/search?gh_jid=8194285,data/texts/20261125T200226Z/greenhouse_stripe_8194285.txt,,
+greenhouse:stripe:8197886,near_decision,"Machine Learning Engineer, Link",New York City,https://stripe.com/jobs/search?gh_jid=8197886,data/texts/20261125T200226Z/greenhouse_stripe_8197886.txt,,
+greenhouse:stripe:8224915,near_decision,"Machine Learning Engineer, Growth Platform",San Francisco,https://stripe.com/jobs/search?gh_jid=8224915,data/texts/20261125T200226Z/greenhouse_stripe_8224915.txt,,
+greenhouse:stripe:8243615,near_decision,"Staff Machine Learning Engineer, Radar",N/A,https://stripe.com/jobs/search?gh_jid=8243615,data/texts/20261125T200226Z/greenhouse_stripe_8243615.txt,,
+greenhouse:stripe:8328662,near_decision,"PhD Machine Learning Engineer, Intern","San Francisco, New York City, Seattle",https://stripe.com/jobs/search?gh_jid=8328662,data/texts/20261125T200226Z/greenhouse_stripe_8328662.txt,,
+greenhouse:stripe:8328664,near_decision,"PhD Machine Learning Engineer, Intern",Toronto,https://stripe.com/jobs/search?gh_jid=8328664,data/texts/20261125T200226Z/greenhouse_stripe_8328664.txt,,
+greenhouse:stripe:8333074,near_decision,"Master's Machine Learning Engineer, Intern","San Francisco, New York City, Seattle",https://stripe.com/jobs/search?gh_jid=8333074,data/texts/20261125T200226Z/greenhouse_stripe_8333074.txt,,
+lever:palantir:ff1029bd-bb6d-4d78-a03e-5f9744d0b798,near_decision,Forward Deployed AI Engineer,"London, United Kingdom",https://jobs.lever.co/palantir/ff1029bd-bb6d-4d78-a03e-5f9744d0b798,data/texts/20261125T200226Z/lever_palantir_ff1029bd-bb6d-4d78-a03e-5f9744d0b798.txt,,
