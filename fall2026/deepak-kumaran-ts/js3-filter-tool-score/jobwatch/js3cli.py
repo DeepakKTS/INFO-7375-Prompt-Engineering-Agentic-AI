@@ -13,6 +13,8 @@ every disk access through jobwatch/tools.py.
                                        reads data/; writes audit/audit-<version>.csv, data/texts/
     audit-append-near --dataset <jsonl> --filter <jsonl> --sheet <csv> --heldout-seed-a A --heldout-seed-b B
                                        reads data/, audit/; rewrites the sheet with the near-decision rows appended
+    audit-stats --sheet <csv> --filter <jsonl> --dataset <jsonl>
+                                       reads data/, audit/; writes audit/<sheet>-stats.json and -facts.md
 """
 import argparse
 import os
@@ -21,7 +23,7 @@ import sys
 from jobwatch.policy import Policy
 from jobwatch.tools import Tools
 
-JS3_COMMANDS = ("dataset", "heldout", "label", "filter", "audit-sheet", "audit-append-near")
+JS3_COMMANDS = ("dataset", "heldout", "label", "filter", "audit-sheet", "audit-append-near", "audit-stats")
 LABEL_FOLDERS = ("labels", "audit", "shortlist")
 
 
@@ -55,6 +57,10 @@ def build_parser():
     an.add_argument("--sheet", required=True)
     an.add_argument("--heldout-seed-a", type=int, required=True)
     an.add_argument("--heldout-seed-b", type=int, required=True)
+    st = sub.add_parser("audit-stats", help="facts from the audit verdicts (errors, interval, overrides, false-friend candidates)")
+    st.add_argument("--sheet", required=True)
+    st.add_argument("--filter", required=True)
+    st.add_argument("--dataset", required=True)
     return parser
 
 
@@ -163,13 +169,25 @@ def cmd_audit_append_near(args):
     return 0
 
 
+def cmd_audit_stats(args):
+    from jobwatch import auditstats
+
+    base = args.sheet[:-len(".csv")]
+    tools = tools_for(read_dirs=("data", "audit"), write_dirs=(f"{base}-stats.json", f"{base}-facts.md"))
+    lines, _ = _load_dataset(tools, args.dataset)
+    stats, js, md = auditstats.run(tools, args.sheet, _load_jsonl(tools, args.filter), lines)
+    m = stats["random_reject_miss"]
+    print(f"audit-stats: {js}, {md}; random rejects: {m['k']}/{m['n']} misses, 95% CI [{m['ci95'][0]:.4f}, {m['ci95'][1]:.4f}]")
+    return 0
+
+
 def main(argv):
     try:
         args = build_parser().parse_args(argv)
     except SystemExit as e:
         return e.code if isinstance(e.code, int) else 2
     try:
-        return {"dataset": cmd_dataset, "heldout": cmd_heldout, "label": cmd_label, "filter": cmd_filter, "audit-sheet": cmd_audit_sheet, "audit-append-near": cmd_audit_append_near}[args.command](args)
+        return {"dataset": cmd_dataset, "heldout": cmd_heldout, "label": cmd_label, "filter": cmd_filter, "audit-sheet": cmd_audit_sheet, "audit-append-near": cmd_audit_append_near, "audit-stats": cmd_audit_stats}[args.command](args)
     except Exception as e:
         print(f"jobwatch: {args.command}: {type(e).__name__}: {e}", file=sys.stderr)
         return 1
