@@ -1,7 +1,11 @@
 """One interface for three applicant-tracking systems: GATE.md section 4.
 
-    provider.url(host, slug) -> str
+    provider.url(host, slug, content=False) -> str
     provider.parse(result, board) -> list[Posting] | BoardError
+
+JS3 (FILTER.md section 5): each Posting also carries `text_fields`, the posting's own text as
+((field name, raw string), ...) in the section 5 order. Raw means as fetched; normalization is
+the dataset's job (jobwatch/dataset.py). A field that is missing or not a string is left out.
 
 parse() never returns an empty list when in doubt: it returns [] only for a 200 with a JSON
 content-type, a JSON body and the system's postings array present and empty. Everything else
@@ -18,6 +22,7 @@ class Posting:
     location: str | None
     url: str | None
     board: str
+    text_fields: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -70,8 +75,14 @@ def posting_id(raw):
     return None
 
 
-def build_postings(items, board, fields):
-    """`fields(item)` -> (raw id, title, location, url). Any malformed item fails the whole board."""
+def string_fields(pairs):
+    """Keep the (name, value) pairs whose value is a string (FILTER.md section 5)."""
+    return tuple((name, value) for name, value in pairs if isinstance(value, str))
+
+
+def build_postings(items, board, fields, text=None):
+    """`fields(item)` -> (raw id, title, location, url); `text(item)` -> text_fields.
+    Any malformed item fails the whole board."""
     out = []
     for i, item in enumerate(items):
         if not isinstance(item, dict):
@@ -81,7 +92,8 @@ def build_postings(items, board, fields):
         if pid is None or not isinstance(title, str) or not title.strip():
             return wrong_shape(f"posting {i} has no usable id or title")
         out.append(Posting(pid, title, location if isinstance(location, str) else None,
-                           url if isinstance(url, str) else None, board))
+                           url if isinstance(url, str) else None, board,
+                           text(item) if text is not None else ()))
     return out
 
 

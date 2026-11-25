@@ -88,7 +88,13 @@ def validate_config(doc):
             raise LoopError(f"config: boards[{i}].host {b['host']!r} is not on the allow-list")
         check_host_system(b)
         # "deliberate_failure" and any other extra field are labels only; they are not copied.
-        boards.append({"system": b["system"], "slug": b["slug"], "host": b["host"]})
+        # JS3: "content" (FILTER.md section 5) is copied when present and must be a boolean.
+        board = {"system": b["system"], "slug": b["slug"], "host": b["host"]}
+        if "content" in b:
+            if not isinstance(b["content"], bool):
+                raise LoopError(f"config: boards[{i}].content must be true or false")
+            board["content"] = b["content"]
+        boards.append(board)
     check_duplicates(boards)
     return boards
 
@@ -268,7 +274,7 @@ class Loop:
     def _visit(self, board, budgets, budget, last_at, state_doc, resume):
         key = board_key(board)
         provider = providers.get(board["system"])
-        url = provider.url(board["host"], board["slug"])
+        url = provider.url(board["host"], board["slug"], content=board.get("content", False))
         base = {"key": key, "system": board["system"], "slug": board["slug"], "host": board["host"], "url": url}
         attempt, retries, err = 0, 0, None
         while True:
