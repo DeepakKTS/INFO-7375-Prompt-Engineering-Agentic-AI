@@ -39,7 +39,16 @@ def compute(rows, outputs, lines, comments):
     line_by = {ln["key"]: ln for ln in lines}
     groups = {}
     for r in rows:
-        g = groups.setdefault(r["group"], {"n": 0, "relevant": 0, "not_relevant": 0, "errors": [], "overrides": 0})
+        g = groups.setdefault(r["group"], {"n": 0, "relevant": 0, "not_relevant": 0, "errors": [], "overrides": 0,
+                                           "checklist": {"answered": 0, "failed_family": 0, "failed_seniority": 0,
+                                                         "failed_location": 0, "all_yes": 0}})
+        if (r.get("check_family") or "").strip():
+            ck = g["checklist"]
+            ck["answered"] += 1
+            ck["failed_family"] += r.get("check_family") == "n"
+            ck["failed_seniority"] += r.get("check_seniority") == "n"
+            ck["failed_location"] += r.get("check_location") == "n"
+            ck["all_yes"] += (r.get("check_family"), r.get("check_seniority"), r.get("check_location")) == ("y", "y", "y")
         o = out_by[r["posting_key"]]
         g["n"] += 1
         g[r["verdict"]] += 1
@@ -82,8 +91,8 @@ def compute(rows, outputs, lines, comments):
                                "quote": m["quote"], "sentence": sentence, "sentence_boilerplate": bp})
     consistency = []
     for r in rows:
-        if r["verdict"] != "relevant" or r["override_reason"].strip():
-            continue
+        if r["verdict"] != "relevant" or r["override_reason"].strip() or (r.get("check_family") or "").strip():
+            continue  # rows answered with the checklist are built from the section 0 checks themselves
         words = sorted(set(tokens(r["title"])) & set(SECTION0_TITLE_WORDS))
         state, _ = location_status({"location": r["location"] or None}, V1)
         if words or state != "match":
@@ -100,6 +109,15 @@ def render(stats, sheet, version):
         if g in stats["groups"]:
             s = stats["groups"][g]
             L.append(f"| {g} | {s['n']} | {s['relevant']}/{s['n']} | {s['not_relevant']}/{s['n']} | {len(s['errors'])}/{s['n']} | {s['overrides']}/{s['n']} |")
+    if any(s["checklist"]["answered"] for s in stats["groups"].values()):
+        L += ["", "Checklist answers (FILTER.md section 0; the questions stop at the first n, so a later check is not asked):", "",
+              "| Group | Answered with checklist | Failed job family | Failed seniority | Failed location | All three y |",
+              "|---|---|---|---|---|---|"]
+        for g in GROUP_ORDER:
+            if g in stats["groups"]:
+                c, n = stats["groups"][g]["checklist"], stats["groups"][g]["n"]
+                L.append(f"| {g} | {c['answered']}/{n} | {c['failed_family']}/{c['answered']} | {c['failed_seniority']}/{c['answered']} | "
+                         f"{c['failed_location']}/{c['answered']} | {c['all_yes']}/{c['answered']} |")
     m = stats["random_reject_miss"]
     if m:
         lo, hi = m["ci95"]
@@ -120,7 +138,8 @@ def render(stats, sheet, version):
     L += ["", "## Verdicts of relevant without an OVERRIDE where a mechanical reading of FILTER.md section 0 differs", "",
           "A title word from the section 0 seniority list (intern, staff, principal, director, lead, head, manager), or a "
           "location that is not Boston, New York/NYC, Seattle or US-qualified Remote (location_state as the filter reads it). "
-          "This is a check of the rule's words, not a judgment of the posting; section 0 says the text takes priority over the title.", ""]
+          "This is a check of the rule's words, not a judgment of the posting; section 0 says the text takes priority over the title. "
+          "Rows answered with the checklist are not checked here.", ""]
     L += [f"- {c['posting_key']} ({c['group']}) \"{c['title']}\" ({c['location']}): title words {c['section0_title_words'] or 'none'}; "
           f"location {c['location_state']}" for c in stats["section0_consistency"]] or ["- none"]
     L += ["", "## False-friend candidates (positive matches in postings judged not_relevant)", ""]

@@ -207,3 +207,79 @@ def test_every_posting_row_starts_with_the_relevance_hint(tmp_path):
     headers = [i for i, s in enumerate(out) if s.startswith("\n=====")]
     assert len(headers) == 2 and all(out[i + 1] == label.RELEVANT_HINT for i in headers)
     assert label.RELEVANT_HINT == "r = RELEVANT to Riley (worth her time), n = NOT relevant. r does not mean reject."
+
+
+# --- checklist mode ----------------------------------------------------------------------------
+def checklist_sheet(tmp_path, n=4, folder="audit", answer="verdict"):
+    cols = ["posting_key", "group", "score", "text_path", answer, "override_reason"]
+    rows = [{"posting_key": f"k{i}", "group": "near_decision", "score": "SCOREVALUE99", "text_path": f"data/texts/t{i}.txt",
+             answer: "", "override_reason": ""} for i in range(n)]
+    path = make_sheet(tmp_path, cols, rows, folder=folder, name="cl.csv")
+    for r in rows:  # one page of text, so no page-turn prompts
+        (tmp_path / r["text_path"]).write_text(f"Title: SEEDED {r['posting_key']}\n\nSEEDED body.\n")
+    return path, cols
+
+
+def test_checklist_label_is_derived_only_from_the_answers_and_stops_at_the_first_n(tmp_path):
+    path, cols = checklist_sheet(tmp_path)
+    out = []
+    answers = ["y", "y", "y", "",          # row 1: all y -> relevant, no override
+               "y", "n", "",               # row 2: seniority n -> not_relevant; location not asked
+               "n", "",                    # row 3: family n -> not_relevant
+               "y", "y", "n", "o", "r", "remote team explicitly includes Boston"]  # row 4: override
+    label.run(tools_at(tmp_path, write=("audit",), allow_rewrite=True), path, ask=scripted(answers), out=out.append, checklist=True)
+    _, columns, got = sheets.read_sheet(tools_at(tmp_path), path)
+    assert columns == ["posting_key", "group", "score", "text_path", "check_family", "check_seniority", "check_location",
+                       "verdict", "override_reason"]
+    assert [(r["check_family"], r["check_seniority"], r["check_location"], r["verdict"], r["override_reason"]) for r in got] == [
+        ("y", "y", "y", "relevant", ""), ("y", "n", "", "not_relevant", ""), ("n", "", "", "not_relevant", ""),
+        ("y", "y", "n", "relevant", "remote team explicitly includes Boston")]
+    assert all(r["score"] == "SCOREVALUE99" for r in got)
+    printed = "\n".join(out)
+    assert "SCOREVALUE99" not in printed and "near_decision" not in printed
+
+
+def test_checklist_questions_are_asked_in_the_stated_order(tmp_path):
+    path, _ = checklist_sheet(tmp_path, n=1)
+    prompts = []
+    replies = iter(["y", "y", "y", ""])
+
+    def ask(prompt):
+        prompts.append(prompt)
+        return next(replies)
+    label.run(tools_at(tmp_path, write=("audit",), allow_rewrite=True), path, ask=ask, out=lambda s: None, checklist=True)
+    asked = [p.strip() for p in prompts if p.strip().endswith("y/n")]
+    assert asked == [q for _, q in label.CHECKS]
+    assert label.CHECKS[0][1].startswith("Job family: is the job itself ML, AI, data science, LLM or applied ML research work?")
+
+
+def test_checklist_column_order_is_stable_and_resume_starts_at_the_first_empty_row(tmp_path):
+    path, _ = checklist_sheet(tmp_path, n=3, folder="labels", answer="label")
+    tools = tools_at(tmp_path, write=("labels",), allow_rewrite=True)
+    label.run(tools, path, ask=scripted(["n", "", "q"]), out=lambda s: None, checklist=True)
+    _, cols1, rows1 = sheets.read_sheet(tools, path)
+    out = []
+    label.run(tools, path, ask=scripted(["y", "y", "y", "", "n", ""]), out=out.append, checklist=True)
+    _, cols2, rows2 = sheets.read_sheet(tools, path)
+    assert cols1 == cols2 and cols1.index("check_family") == cols1.index("label") - 3
+    assert "1 of 3 rows answered" in out[0]
+    assert [r["label"] for r in rows2] == ["not_relevant", "relevant", "not_relevant"] and rows2[0] == rows1[0]
+
+
+def test_clear_also_empties_the_check_columns(tmp_path):
+    path, _ = checklist_sheet(tmp_path, n=1)
+    tools = tools_at(tmp_path, write=("audit",), allow_rewrite=True)
+    label.run(tools, path, ask=scripted(["y", "n", ""]), out=lambda s: None, checklist=True)
+    label.clear(tools, path, ask=scripted(["cl.csv"]), out=lambda s: None)
+    _, _, got = sheets.read_sheet(tools, path)
+    assert all(got[0][c] == "" for c in label.CHECK_COLUMNS + ("verdict", "override_reason"))
+
+
+def test_checklist_on_a_claims_sheet_keeps_the_s_c_i_mode(tmp_path):
+    cols = ["claim_id", "posting_key", "claim", "field", "quote", "pre_label", "text_path", "label", "note"]
+    rows = [{"claim_id": "c1", "posting_key": "g:s:1", "claim": "SEEDED", "field": "text", "quote": "q",
+             "pre_label": "x", "text_path": "data/texts/t1.txt", "label": "", "note": ""}]
+    path = make_sheet(tmp_path, cols, rows, folder="shortlist")
+    label.run(tools_at(tmp_path, write=("shortlist",), allow_rewrite=True), path, ask=scripted(["s", ""]), out=lambda s: None, checklist=True)
+    _, columns, got = sheets.read_sheet(tools_at(tmp_path), path)
+    assert columns == cols and got[0]["label"] == "supported"

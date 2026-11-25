@@ -61,3 +61,18 @@ def test_section0_consistency_lists_relevant_verdicts_with_rule_words_or_other_l
     st = auditstats.compute(rows, outs, [], [])
     got = {(c["posting_key"], tuple(c["section0_title_words"]), c["location_state"]) for c in st["section0_consistency"]}
     assert got == {("s:b:1", ("intern",), "match"), ("s:b:2", (), "nonmatch")}
+
+
+def test_audit_stats_counts_checklist_failures_and_skips_the_mechanical_check_for_checklist_rows():
+    rows = [{"posting_key": "s:b:1", "group": "random_reject", "title": "SEEDED Manager", "location": "Sydney", "verdict": "relevant",
+             "override_reason": "", "check_family": "y", "check_seniority": "y", "check_location": "y"},
+            {"posting_key": "s:b:2", "group": "random_reject", "title": "SEEDED", "location": "", "verdict": "not_relevant",
+             "override_reason": "", "check_family": "y", "check_seniority": "n", "check_location": ""},
+            {"posting_key": "s:b:3", "group": "random_reject", "title": "SEEDED", "location": "", "verdict": "not_relevant",
+             "override_reason": "", "check_family": "n", "check_seniority": "", "check_location": ""}]
+    outs = [{"key": r["posting_key"], "decision": "reject", "reasons": ["x"], "matched": []} for r in rows]
+    st = auditstats.compute(rows, outs, [], [])
+    assert st["groups"]["random_reject"]["checklist"] == {"answered": 3, "failed_family": 1, "failed_seniority": 1,
+                                                          "failed_location": 0, "all_yes": 1}
+    assert st["section0_consistency"] == []
+    assert "| random_reject | 3/3 | 1/3 | 1/3 | 0/3 | 1/3 |" in auditstats.render(st, "x.csv", "v1")
