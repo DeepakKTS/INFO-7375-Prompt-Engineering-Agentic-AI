@@ -15,7 +15,13 @@ Writes audit/audit-<version>-stats.json and audit/audit-<version>-facts.md throu
 import json
 
 from jobwatch import sheets
+from jobwatch.filter import V1, location_status
 from jobwatch.stats import clopper_pearson
+from jobwatch.textmatch import tokens
+
+# FILTER.md section 0, seniority: "Intern, Staff, Senior Staff, Principal, Director, Lead, Head and
+# management roles are not relevant" (management read here as the title word Manager).
+SECTION0_TITLE_WORDS = ("intern", "staff", "principal", "director", "lead", "head", "manager")
 
 GROUP_ORDER = ("close_call_reject", "close_call_keep", "random_reject", "random_keep", "near_decision")
 SAMPLED = {"random_reject", "random_keep"}
@@ -74,7 +80,17 @@ def compute(rows, outputs, lines, comments):
             candidates.append({"posting_key": r["posting_key"], "group": r["group"], "filter_decision": o["decision"],
                                "rule": m["rule"], "field": m["field"], "start": m["start"], "end": m["end"],
                                "quote": m["quote"], "sentence": sentence, "sentence_boilerplate": bp})
-    return {"groups": groups, "random_reject_miss": miss, "overrides": overrides, "false_friend_candidates": candidates}
+    consistency = []
+    for r in rows:
+        if r["verdict"] != "relevant" or r["override_reason"].strip():
+            continue
+        words = sorted(set(tokens(r["title"])) & set(SECTION0_TITLE_WORDS))
+        state, _ = location_status({"location": r["location"] or None}, V1)
+        if words or state != "match":
+            consistency.append({"posting_key": r["posting_key"], "group": r["group"], "title": r["title"],
+                                "location": r["location"], "section0_title_words": words, "location_state": state})
+    return {"groups": groups, "random_reject_miss": miss, "overrides": overrides, "false_friend_candidates": candidates,
+            "section0_consistency": consistency}
 
 
 def render(stats, sheet, version):
@@ -101,6 +117,12 @@ def render(stats, sheet, version):
                      + (f"; OVERRIDE: {e['override_reason']}" if e["override_reason"] else ""))
     L += ["", "## OVERRIDEs", ""]
     L += [f"- {o['posting_key']} ({o['group']}) \"{o['title']}\": {o['verdict']}; reason: {o['override_reason']}" for o in stats["overrides"]] or ["- none"]
+    L += ["", "## Verdicts of relevant without an OVERRIDE where a mechanical reading of FILTER.md section 0 differs", "",
+          "A title word from the section 0 seniority list (intern, staff, principal, director, lead, head, manager), or a "
+          "location that is not Boston, New York/NYC, Seattle or US-qualified Remote (location_state as the filter reads it). "
+          "This is a check of the rule's words, not a judgment of the posting; section 0 says the text takes priority over the title.", ""]
+    L += [f"- {c['posting_key']} ({c['group']}) \"{c['title']}\" ({c['location']}): title words {c['section0_title_words'] or 'none'}; "
+          f"location {c['location_state']}" for c in stats["section0_consistency"]] or ["- none"]
     L += ["", "## False-friend candidates (positive matches in postings judged not_relevant)", ""]
     for c in stats["false_friend_candidates"]:
         L.append(f"- {c['posting_key']} ({c['group']}, filter {c['filter_decision']}): {c['rule']} matched "

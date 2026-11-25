@@ -50,3 +50,14 @@ def test_audit_stats_errors_overrides_and_candidates_on_a_seeded_sheet():
     assert [o["posting_key"] for o in st["overrides"]] == ["s:b:2"]
     (c,) = st["false_friend_candidates"]
     assert (c["rule"], c["quote"], c["sentence"]) == ("T12", "inference", "Run inference fast.")
+
+
+def test_section0_consistency_lists_relevant_verdicts_with_rule_words_or_other_locations():
+    rows = [{"posting_key": "s:b:1", "group": "random_reject", "title": "SEEDED Intern", "location": "Boston", "verdict": "relevant", "override_reason": ""},
+            {"posting_key": "s:b:2", "group": "random_reject", "title": "SEEDED Analyst", "location": "Sydney", "verdict": "relevant", "override_reason": ""},
+            {"posting_key": "s:b:3", "group": "random_reject", "title": "SEEDED Analyst", "location": "Seattle", "verdict": "relevant", "override_reason": ""},
+            {"posting_key": "s:b:4", "group": "random_reject", "title": "SEEDED Intern", "location": "Sydney", "verdict": "relevant", "override_reason": "why"}]
+    outs = [{"key": r["posting_key"], "decision": "reject", "reasons": ["x"], "matched": []} for r in rows]
+    st = auditstats.compute(rows, outs, [], [])
+    got = {(c["posting_key"], tuple(c["section0_title_words"]), c["location_state"]) for c in st["section0_consistency"]}
+    assert got == {("s:b:1", ("intern",), "match"), ("s:b:2", (), "nonmatch")}
