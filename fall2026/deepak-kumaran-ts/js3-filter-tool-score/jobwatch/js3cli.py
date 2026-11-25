@@ -18,6 +18,8 @@ every disk access through jobwatch/tools.py.
                                        reads data/, audit/; writes audit/<sheet>-stats.json and -facts.md
     measure-change --change C1 --sheet <csv> --dataset <jsonl>
                                        reads data/, audit/; writes audit/changes/<change>.json and .md
+    shortlist --dataset <jsonl> --filter <jsonl> [--model M]
+                                       reads data/, prompts/; writes shortlist/, data/texts/; calls the Claude judge
 """
 import argparse
 import os
@@ -26,7 +28,7 @@ import sys
 from jobwatch.policy import Policy
 from jobwatch.tools import Tools
 
-JS3_COMMANDS = ("dataset", "heldout", "label", "filter", "audit-sheet", "audit-append-near", "audit-stats", "measure-change")
+JS3_COMMANDS = ("dataset", "heldout", "label", "filter", "audit-sheet", "audit-append-near", "audit-stats", "measure-change", "shortlist")
 LABEL_FOLDERS = ("labels", "audit", "shortlist")
 
 
@@ -71,6 +73,10 @@ def build_parser():
     mc.add_argument("--change", required=True)
     mc.add_argument("--sheet", required=True)
     mc.add_argument("--dataset", required=True)
+    sl = sub.add_parser("shortlist", help="the source-grounded shortlist and shortlist/claims.csv (calls the Claude judge)")
+    sl.add_argument("--dataset", required=True)
+    sl.add_argument("--filter", required=True)
+    sl.add_argument("--model", default=None)
     return parser
 
 
@@ -202,13 +208,53 @@ def cmd_measure_change(args):
     return 0
 
 
+def cmd_shortlist(args, clock=None):
+    import json
+    import time
+
+    from jobwatch import claude_judge, sheets, shortlist
+    from jobwatch import filter as flt
+
+    run_id = _run_id_of(args.dataset)
+    model = args.model or claude_judge.DEFAULT_MODEL
+    tools = tools_for(read_dirs=("data", "prompts", "shortlist"), write_dirs=("shortlist", "data/texts"))
+    lines, _ = _load_dataset(tools, args.dataset)
+    outputs = _load_jsonl(tools, args.filter)
+    version = outputs[0]["version"]
+    rules = flt.VERSIONS[version]
+    template = tools.read_file("prompts/js3_claims_v1.md").decode("utf-8")
+    by_key = {ln["key"]: ln for ln in lines}
+    picked = shortlist.shortlisted(outputs)
+    paths = sheets.write_texts(tools, [by_key[o["key"]] for o in picked], run_id)
+    rows, notes, ranked = [], [], []
+    for rank, o in enumerate(picked, 1):
+        ln = by_key[o["key"]]
+        system, user = claude_judge.fill(template, TITLE=ln["title"] or "", LOCATION=ln["location"] or "(missing)", TEXT=ln["text"])
+        stem = o["key"].replace(":", "_")
+        res = claude_judge.call(tools, system, user, model, stem, "shortlist/judge", clock or time.time)
+        jc, why = ([], f"judge call failed: {res['error']}") if res["error"] else shortlist.parse_judge(res["result"])
+        notes.append(f"judge {o['key']}: model {res['model']}, called {res['called_at']}, {len(jc)} claim(s)"
+                     + (f"; {why}" if why else "") + f"; files shortlist/judge/{stem}.*")
+        rows += shortlist.claims_for(ln, o, rules, rank, paths[o["key"]], jc)
+        ranked.append({"rank": rank, "posting_key": o["key"], "title": ln["title"], "location": ln["location"],
+                       "url": ln["url"], "score": o["score"], "matched": [m["rule"] for m in o["matched"]]})
+    shortlist.write_claims(tools, "shortlist/claims.csv", run_id, version, rows, notes)
+    tools.write_file("shortlist/shortlist.json", (json.dumps({"version": version, "run_id": run_id, "top_n": None,
+                     "note": "FILTER.md sets no top N; every kept posting is shortlisted", "postings": ranked},
+                     indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
+    print(f"shortlist: {len(ranked)} postings, {len(rows)} claims -> shortlist/claims.csv, shortlist/shortlist.json")
+    for n in notes:
+        print("  " + n)
+    return 0
+
+
 def main(argv):
     try:
         args = build_parser().parse_args(argv)
     except SystemExit as e:
         return e.code if isinstance(e.code, int) else 2
     try:
-        return {"dataset": cmd_dataset, "heldout": cmd_heldout, "label": cmd_label, "filter": cmd_filter, "audit-sheet": cmd_audit_sheet, "audit-append-near": cmd_audit_append_near, "audit-stats": cmd_audit_stats, "measure-change": cmd_measure_change}[args.command](args)
+        return {"dataset": cmd_dataset, "heldout": cmd_heldout, "label": cmd_label, "filter": cmd_filter, "audit-sheet": cmd_audit_sheet, "audit-append-near": cmd_audit_append_near, "audit-stats": cmd_audit_stats, "measure-change": cmd_measure_change, "shortlist": cmd_shortlist}[args.command](args)
     except Exception as e:
         print(f"jobwatch: {args.command}: {type(e).__name__}: {e}", file=sys.stderr)
         return 1
