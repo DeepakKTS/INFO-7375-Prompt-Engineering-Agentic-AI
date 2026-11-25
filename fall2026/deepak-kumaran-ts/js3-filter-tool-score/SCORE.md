@@ -77,8 +77,8 @@ From `experiments/results.md` and `experiments/results.json`, written by Deepak 
 
 ## 4. What persistence is not proof of
 
-TODO(Deepak)
+Several things in this project made behavior persist across sessions: CLAUDE.md, the .mcp.json registration, the committed FILTER.md, and the labeler resuming from the first empty row. None of them trained a model. The Claude judge giving the same answer in every run is not evidence that it learned anything either; it is the same model reading the same prompt.
 
 ## 5. Deepak's reading of E1 to E3
 
-TODO(Deepak)
+E1 (the filter file) and E2 (the location weight) changed nothing: every arm rejected all 40 held-out postings, including all 30 in stratum A, where my labels mark 20 as relevant. That fact does not depend on the labels: v1 keeps none of the held-out postings, which agrees with the audit that v1 is too strict. The label-based numbers are weaker than they look. My held-out labels are my first pass (8625eea), never relabeled, and they mark 8 of 10 stratum B titles relevant, which is the same kind of mis-key I found in the audit's first pass. So I do not read the recall of 0/20 and 0/8 as a precise measurement. E3 (title only against title plus text given to the Claude judge) moved nothing: the judge answered "not relevant" in all 120 calls, both identical baselines included, so no conclusion can be drawn about context.

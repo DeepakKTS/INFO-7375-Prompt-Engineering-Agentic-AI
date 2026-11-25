@@ -53,7 +53,7 @@ From `evidence/mcp/client-session/` (command, stdout, exit code) and the server 
 
 ### 1.5 Trust decision
 
-TODO(Deepak)
+I trust our server for local, read-only scoring of this dataset. It declares one tool, score_posting; the code and transcript show it reads only through tools.read_file, opens no network, and writes only its own transcript. I do not trust a compatible client to stay inside that tool: a client is not entitled to any file the server did not offer, yet the Claude Code client read the sealed labels/heldout.csv and the uncommitted audit sheet with its own file tools. That read changed nothing here, but it shows that isolation has to come from the client's sandbox and permissions, not from the protocol.
 
 ## 2. The other server: @modelcontextprotocol/server-filesystem 2.3.0 (official reference server)
 
@@ -88,4 +88,4 @@ Our scripted client (`scripts/run_other_server.py`) probed with `server/discover
 
 ### 2.5 Trust decision
 
-TODO(Deepak)
+I would run @modelcontextprotocol/server-filesystem 2.3.0 only in a throwaway sandbox with one allowed directory and nothing secret in reach, as I did. It lists 16 tools, including ones that write, its behavior depends entirely on the allowed-directory setting, and its source commit is inferred rather than recorded by npm, so I have not verified that the code I read is the code that ran.

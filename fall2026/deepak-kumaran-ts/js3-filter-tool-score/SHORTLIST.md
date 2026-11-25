@@ -83,4 +83,18 @@ From the location fields of `data/postings-20261125T200226Z.jsonl`:
 
 ## 7. Conclusions
 
-TODO(Deepak): which section 4 case you name as relevance-not-entailment; which section 6 case you name as the counterexample that exposes the abstention rule's limits; what the shortlist shows and does not show.
+### My claim labels
+
+I labeled all 29 claims (23 from the matched rules, 6 from the Claude judge) as supported, and none disagreed with the checker's pre-labels. Every quote I checked states its claim.
+
+### Relevance is not entailment
+
+The case comes from the audit's false-friend candidates (AUDIT.md section 6). A posting I judged not relevant matches my topic words, including T12 "inference", but its text uses the word in "statistical inference". The words are relevant to my filter; the claim they suggest, that the role involves model inference or serving, is not supported by the text. Within the shortlist itself I labeled all 29 claims supported, so the shortlist does not contain such a case.
+
+### My abstention rule
+
+The agent says "I cannot tell" when the posting text is empty, when a missing or unresolved field decides the outcome (an empty location, a bare Remote with no US token, a Senior title with no stated minimum), and, for the shortlist, when a claim the keep decision needs is insufficient. A definite reject always wins over an abstention.
+
+### A counterexample that exposes its limits
+
+A location of "N/A" is treated as a known nonmatching location, so the posting is rejected instead of giving "I cannot tell". "N/A" means the location is missing, but the rule only fires on empty fields, not on fields that are missing in meaning. The rule checks the form of the evidence, not what it says.

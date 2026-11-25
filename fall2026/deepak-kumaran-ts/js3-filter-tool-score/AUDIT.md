@@ -92,12 +92,16 @@ No change was adopted, so the final filter version is v1.
 
 ## 7. What this sample can honestly show
 
-TODO(Deepak)
+Of 30 random rejects (drawn from 1,242 rejects outside the held-out set), I judged 9 relevant, so v1 missed 9 of 30. The exact 95% interval for the miss rate among rejects is 14.7% to 49.4%, which is roughly 183 to 614 of the 1,242 rejects. With only 30 rows, the sample can say that v1 misses a substantial share of relevant postings; it cannot say which rule causes most misses, and it says nothing about the held-out set. The near-decision group points the same way: 6 of the 12 role-matched gate rejects were relevant to me. The interval rests on my third verdict pass (65c9863), in which 15 checklist answers contradict the question wording (section 1). I did not fix them, so the true miss rate could be lower or higher than these numbers; I read them as a sign that v1 is too strict, not as a measurement I would defend to one decimal.
 
 ## 8. The named false friend
 
-TODO(Deepak)
+My false friend is T12 "inference": it matched "statistical inference" and "causal inference", which are about statistics, not serving models. It changed no decision in v1. It matched 8 of the 45 audited postings: the 2 kept ones have 6 topic words each and would be kept without it, and the 6 rejected ones were rejected by a gate.
+
+I first also named R03 "AI Engineer" inside "Forward Deployed AI Engineer", because FILTER.md section 1's notes say forward-deployed roles are not target roles. My own final verdicts disagree: I judged all four Forward Deployed postings relevant (65c9863), and my section 0 labeling rule does not mention forward-deployed roles. So R03 is not a false friend by my verdicts. The disagreement is between my section 1 note and my judgment, and I have not resolved it.
 
 ## 9. Rule decisions after this audit
 
-TODO(Deepak): for each proposed change, say what it is; Claude Code then measures it on the audit rows only and adds a FILTER.md changelog row with every cell filled except Decision.
+Five candidate changes (C1 to C5, proposed in the claude.ai chat and sent by me) were measured by Claude Code on the audit rows only, one at a time, and each was decided by the criterion I set at Gate 3b: adopt only if it fixes at least one filter error and creates none. All five were rejected. C1 ("Forward Deployed" as an exclusion) created one new error, because I judged those postings relevant; C2 to C5 fixed none, and C2 changed no decision: R11 to R13 matched no audited title, and R14 'Machine Learning' matched 8 audited titles, 4 of them misses, all already matched by R01. The final filter is v1.
+
+Among the 9 random-reject misses, "no role word" is the most common first reason (5 of 9). Across all 15 misses, an exclusion term leads (6), then no role word (5), location (3) and E01 (1). Several exclusion-term misses are rows where my answers contradict my own rule (for example Manager or Intern titles judged relevant), so some of these misses may be my label errors rather than filter errors.
