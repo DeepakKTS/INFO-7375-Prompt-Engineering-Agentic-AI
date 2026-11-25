@@ -13,16 +13,40 @@
       "start": 3524
     },
     {
-      "end": 8,
-      "field": "location",
+      "end": 4154,
+      "field": "text",
       "filter_decision": "reject",
       "group": "random_reject",
-      "posting_key": "lever:palantir:1a581b97-ce5b-4b4c-84b0-dd54cf8cfe14",
-      "quote": "New York",
-      "rule": "L02",
-      "sentence": "New York, NY",
+      "posting_key": "ashby:notion:10437426-14c8-4c45-8075-67959ce80393",
+      "quote": "Python",
+      "rule": "T01",
+      "sentence": "Proficiency in at least one programming language such as Java, JavaScript, Node.js, SQL, or Python and comfort with writing production-quality code in customer-facing or internal engineering contexts.",
       "sentence_boilerplate": false,
-      "start": 0
+      "start": 4148
+    },
+    {
+      "end": 5220,
+      "field": "text",
+      "filter_decision": "reject",
+      "group": "random_reject",
+      "posting_key": "ashby:notion:10437426-14c8-4c45-8075-67959ce80393",
+      "quote": "LLM",
+      "rule": "T08",
+      "sentence": "Experience designing or implementing AI-powered workflows, including work with MCPs, APIs, LLM applications, prompt engineering, retrieval/RAG systems or workflow orchestration.",
+      "sentence_boilerplate": false,
+      "start": 5217
+    },
+    {
+      "end": 5268,
+      "field": "text",
+      "filter_decision": "reject",
+      "group": "random_reject",
+      "posting_key": "ashby:notion:10437426-14c8-4c45-8075-67959ce80393",
+      "quote": "RAG",
+      "rule": "T14",
+      "sentence": "Experience designing or implementing AI-powered workflows, including work with MCPs, APIs, LLM applications, prompt engineering, retrieval/RAG systems or workflow orchestration.",
+      "sentence_boilerplate": false,
+      "start": 5265
     },
     {
       "end": 14,
@@ -427,35 +451,10 @@
             "no role word R01-R10 in the title",
             "known nonmatching location (no L01-L05)"
           ],
-          "location": "Ireland",
-          "override_reason": "",
-          "posting_key": "greenhouse:stripe:7554002",
-          "title": "Payments Fraud Investigator",
-          "verdict": "relevant"
-        },
-        {
-          "filter_decision": "reject",
-          "filter_reasons": [
-            "no role word R01-R10 in the title",
-            "known nonmatching location (no L01-L05)"
-          ],
           "location": "Palo Alto, CA",
           "override_reason": "",
           "posting_key": "lever:palantir:f221738b-e97c-4ce3-a12a-17ada2b855e4",
           "title": "Software Engineer, Internship - Infrastructure",
-          "verdict": "relevant"
-        },
-        {
-          "filter_decision": "reject",
-          "filter_reasons": [
-            "no role word R01-R10 in the title",
-            "known nonmatching location (no L01-L05)",
-            "E01: minimum required experience 8 years (> 5)"
-          ],
-          "location": "Sydney Or Melbourne",
-          "override_reason": "",
-          "posting_key": "greenhouse:stripe:8330801",
-          "title": "Enterprise Account Executive, Hunter",
           "verdict": "relevant"
         },
         {
@@ -534,6 +533,17 @@
         {
           "filter_decision": "reject",
           "filter_reasons": [
+            "no role word R01-R10 in the title"
+          ],
+          "location": "New York, NY",
+          "override_reason": "",
+          "posting_key": "lever:palantir:1a581b97-ce5b-4b4c-84b0-dd54cf8cfe14",
+          "title": "Corporate Counsel",
+          "verdict": "relevant"
+        },
+        {
+          "filter_decision": "reject",
+          "filter_reasons": [
             "exclusion term in the title: X06 'Manager'",
             "no role word R01-R10 in the title",
             "E01: minimum required experience 7 years (> 5)"
@@ -572,13 +582,15 @@
         {
           "filter_decision": "reject",
           "filter_reasons": [
+            "exclusion term in the title: X06 'Manager'",
             "no role word R01-R10 in the title",
-            "known nonmatching location (no L01-L05)"
+            "known nonmatching location (no L01-L05)",
+            "E01: minimum required experience 6 years (> 5)"
           ],
-          "location": "San Francisco, California",
+          "location": "Canada",
           "override_reason": "",
-          "posting_key": "ashby:notion:10437426-14c8-4c45-8075-67959ce80393",
-          "title": "Forward Deployed Engineer, GTM, AMER",
+          "posting_key": "greenhouse:stripe:8283778",
+          "title": "Program Manager, Brand Studio",
           "verdict": "relevant"
         },
         {
@@ -605,36 +617,28 @@
         }
       ],
       "n": 30,
-      "not_relevant": 15,
+      "not_relevant": 16,
       "overrides": 0,
-      "relevant": 15
+      "relevant": 14
     }
   },
   "overrides": [],
   "random_reject_miss": {
     "ci95": [
-      0.31297028586802733,
-      0.6870297141319726
+      0.2834180791835371,
+      0.6567447618392659
     ],
     "count_range_in_frame": [
-      388.7090950480899,
-      853.29090495191
+      352.0052543459531,
+      815.6769942043683
     ],
     "frame": 1242,
-    "k": 15,
+    "k": 14,
     "n": 30,
-    "rate": 0.5,
+    "rate": 0.4666666666666667,
     "rejects_in_run": 1282
   },
   "section0_consistency": [
-    {
-      "group": "random_reject",
-      "location": "Ireland",
-      "location_state": "nonmatch",
-      "posting_key": "greenhouse:stripe:7554002",
-      "section0_title_words": [],
-      "title": "Payments Fraud Investigator"
-    },
     {
       "group": "random_reject",
       "location": "Palo Alto, CA",
@@ -642,14 +646,6 @@
       "posting_key": "lever:palantir:f221738b-e97c-4ce3-a12a-17ada2b855e4",
       "section0_title_words": [],
       "title": "Software Engineer, Internship - Infrastructure"
-    },
-    {
-      "group": "random_reject",
-      "location": "Sydney Or Melbourne",
-      "location_state": "nonmatch",
-      "posting_key": "greenhouse:stripe:8330801",
-      "section0_title_words": [],
-      "title": "Enterprise Account Executive, Hunter"
     },
     {
       "group": "random_reject",
@@ -727,11 +723,13 @@
     },
     {
       "group": "random_reject",
-      "location": "San Francisco, California",
+      "location": "Canada",
       "location_state": "nonmatch",
-      "posting_key": "ashby:notion:10437426-14c8-4c45-8075-67959ce80393",
-      "section0_title_words": [],
-      "title": "Forward Deployed Engineer, GTM, AMER"
+      "posting_key": "greenhouse:stripe:8283778",
+      "section0_title_words": [
+        "manager"
+      ],
+      "title": "Program Manager, Brand Studio"
     },
     {
       "group": "random_reject",

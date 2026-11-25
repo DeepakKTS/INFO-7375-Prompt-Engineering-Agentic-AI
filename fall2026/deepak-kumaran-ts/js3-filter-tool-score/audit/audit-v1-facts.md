@@ -3,27 +3,26 @@
 | Group | Audited | Judged relevant | Judged not_relevant | Filter errors | OVERRIDEs |
 |---|---|---|---|---|---|
 | close_call_keep | 3 | 3/3 | 0/3 | 0/3 | 0/3 |
-| random_reject | 30 | 15/30 | 15/30 | 15/30 | 0/30 |
+| random_reject | 30 | 14/30 | 16/30 | 14/30 | 0/30 |
 | near_decision | 12 | 6/12 | 6/12 | 6/12 | 0/12 |
 
-Random rejects: miss rate 15/30 = 0.5000; exact (Clopper-Pearson) 95% interval [0.3130, 0.6870] (jobwatch/stats.py).
-Sampling frame: 1242 rejects (all v1 rejects outside the held-out set; 1282 rejects in the run). Interval times frame: 388.7 to 853.3 relevant postings among the frame's rejects.
+Random rejects: miss rate 14/30 = 0.4667; exact (Clopper-Pearson) 95% interval [0.2834, 0.6567] (jobwatch/stats.py).
+Sampling frame: 1242 rejects (all v1 rejects outside the held-out set; 1282 rejects in the run). Interval times frame: 352.0 to 815.7 relevant postings among the frame's rejects.
 
 ## Filter errors
 
-- random_reject: greenhouse:stripe:7554002 "Payments Fraud Investigator" (Ireland): filter reject (no role word R01-R10 in the title; known nonmatching location (no L01-L05)); verdict relevant
 - random_reject: lever:palantir:f221738b-e97c-4ce3-a12a-17ada2b855e4 "Software Engineer, Internship - Infrastructure" (Palo Alto, CA): filter reject (no role word R01-R10 in the title; known nonmatching location (no L01-L05)); verdict relevant
-- random_reject: greenhouse:stripe:8330801 "Enterprise Account Executive, Hunter" (Sydney Or Melbourne): filter reject (no role word R01-R10 in the title; known nonmatching location (no L01-L05); E01: minimum required experience 8 years (> 5)); verdict relevant
 - random_reject: lever:palantir:1ef0cb77-03a2-4b60-b61d-ace924ef06e7 "Corporate Counsel" (Palo Alto, CA): filter reject (no role word R01-R10 in the title; known nonmatching location (no L01-L05)); verdict relevant
 - random_reject: greenhouse:stripe:8414351 "Product Manager, Stripe Business Network" (NYC, SSF, SEA, Chicago, Toronto, US-Remote): filter reject (exclusion term in the title: X06 'Manager'; no role word R01-R10 in the title; E01: minimum required experience 7 years (> 5)); verdict relevant
 - random_reject: greenhouse:stripe:8275259 "Manager, Integration Engineering" (US-Seattle, US-Chicago): filter reject (exclusion term in the title: X06 'Manager'; no role word R01-R10 in the title); verdict relevant
 - random_reject: greenhouse:stripe:8248415 "Startup Products Strategy & Operations, Product Strategy" (US-Remote): filter reject (no role word R01-R10 in the title); verdict relevant
 - random_reject: greenhouse:stripe:8238489 "Engineering Manager, Self Serve Direct Onboarding" (New York City, San Francisco, Seattle): filter reject (exclusion term in the title: X06 'Manager'; no role word R01-R10 in the title; E01: minimum required experience 8 years (> 5)); verdict relevant
 - random_reject: lever:palantir:e6ff8bf2-135e-474d-ad37-24f490ae1dd2 "Forward Deployed Software Engineer, Internship - US Government" (Washington, D.C.): filter reject (no role word R01-R10 in the title; known nonmatching location (no L01-L05)); verdict relevant
+- random_reject: lever:palantir:1a581b97-ce5b-4b4c-84b0-dd54cf8cfe14 "Corporate Counsel" (New York, NY): filter reject (no role word R01-R10 in the title); verdict relevant
 - random_reject: greenhouse:stripe:8331124 "Product Marketing Manager, Subscriptions" (New York, San Francisco, Seattle, Remote): filter reject (exclusion term in the title: X06 'Manager'; no role word R01-R10 in the title; E01: minimum required experience 7 years (> 5)); verdict relevant
 - random_reject: greenhouse:stripe:8224607 "Global Industry Lead, Healthcare" (San Francisco; New York City; Seattle): filter reject (exclusion term in the title: X07 'Lead'; no role word R01-R10 in the title; E01: minimum required experience 12 years (> 5)); verdict relevant
 - random_reject: ashby:linear:d062065e-05bb-42ce-a430-ec205695cc2e "Product Support Specialist, Pacific/Mountain Time" (North America): filter reject (no role word R01-R10 in the title; known nonmatching location (no L01-L05)); verdict relevant
-- random_reject: ashby:notion:10437426-14c8-4c45-8075-67959ce80393 "Forward Deployed Engineer, GTM, AMER" (San Francisco, California): filter reject (no role word R01-R10 in the title; known nonmatching location (no L01-L05)); verdict relevant
+- random_reject: greenhouse:stripe:8283778 "Program Manager, Brand Studio" (Canada): filter reject (exclusion term in the title: X06 'Manager'; no role word R01-R10 in the title; known nonmatching location (no L01-L05); E01: minimum required experience 6 years (> 5)); verdict relevant
 - random_reject: lever:lever:620b7586-d44a-4e25-8740-d5b5f3947ef6 "Professional Services Consultant" (Remote): filter reject (no role word R01-R10 in the title); verdict relevant
 - random_reject: greenhouse:stripe:8245638 "User Escalation Specialist" (Chicago, Seattle): filter reject (no role word R01-R10 in the title); verdict relevant
 - near_decision: greenhouse:stripe:8144196 "AI Engineer" (Chicago): filter reject (known nonmatching location (no L01-L05)); verdict relevant
@@ -41,9 +40,7 @@ Sampling frame: 1242 rejects (all v1 rejects outside the held-out set; 1282 reje
 
 A title word from the section 0 seniority list (intern, staff, principal, director, lead, head, manager), or a location that is not Boston, New York/NYC, Seattle or US-qualified Remote (location_state as the filter reads it). This is a check of the rule's words, not a judgment of the posting; section 0 says the text takes priority over the title.
 
-- greenhouse:stripe:7554002 (random_reject) "Payments Fraud Investigator" (Ireland): title words none; location nonmatch
 - lever:palantir:f221738b-e97c-4ce3-a12a-17ada2b855e4 (random_reject) "Software Engineer, Internship - Infrastructure" (Palo Alto, CA): title words none; location nonmatch
-- greenhouse:stripe:8330801 (random_reject) "Enterprise Account Executive, Hunter" (Sydney Or Melbourne): title words none; location nonmatch
 - lever:palantir:1ef0cb77-03a2-4b60-b61d-ace924ef06e7 (random_reject) "Corporate Counsel" (Palo Alto, CA): title words none; location nonmatch
 - greenhouse:stripe:8414351 (random_reject) "Product Manager, Stripe Business Network" (NYC, SSF, SEA, Chicago, Toronto, US-Remote): title words ['manager']; location match
 - greenhouse:stripe:8275259 (random_reject) "Manager, Integration Engineering" (US-Seattle, US-Chicago): title words ['manager']; location match
@@ -52,7 +49,7 @@ A title word from the section 0 seniority list (intern, staff, principal, direct
 - greenhouse:stripe:8331124 (random_reject) "Product Marketing Manager, Subscriptions" (New York, San Francisco, Seattle, Remote): title words ['manager']; location match
 - greenhouse:stripe:8224607 (random_reject) "Global Industry Lead, Healthcare" (San Francisco; New York City; Seattle): title words ['lead']; location match
 - ashby:linear:d062065e-05bb-42ce-a430-ec205695cc2e (random_reject) "Product Support Specialist, Pacific/Mountain Time" (North America): title words none; location nonmatch
-- ashby:notion:10437426-14c8-4c45-8075-67959ce80393 (random_reject) "Forward Deployed Engineer, GTM, AMER" (San Francisco, California): title words none; location nonmatch
+- greenhouse:stripe:8283778 (random_reject) "Program Manager, Brand Studio" (Canada): title words ['manager']; location nonmatch
 - lever:lever:620b7586-d44a-4e25-8740-d5b5f3947ef6 (random_reject) "Professional Services Consultant" (Remote): title words none; location bare_remote
 - greenhouse:stripe:8144196 (near_decision) "AI Engineer" (Chicago): title words none; location nonmatch
 - greenhouse:stripe:8194283 (near_decision) "PhD Data Scientist, Intern" (New York, Seattle, South San Francisco HQ): title words ['intern']; location match
@@ -63,7 +60,9 @@ A title word from the section 0 seniority list (intern, staff, principal, direct
 ## False-friend candidates (positive matches in postings judged not_relevant)
 
 - lever:palantir:79c3f906-622b-4261-8fc6-8af0028caa27 (random_reject, filter reject): T01 matched "Python" in text [3524:3530]; sentence: "Python, R, Matlab, SQL) is a plus."
-- lever:palantir:1a581b97-ce5b-4b4c-84b0-dd54cf8cfe14 (random_reject, filter reject): L02 matched "New York" in location [0:8]; sentence: "New York, NY"
+- ashby:notion:10437426-14c8-4c45-8075-67959ce80393 (random_reject, filter reject): T01 matched "Python" in text [4148:4154]; sentence: "Proficiency in at least one programming language such as Java, JavaScript, Node.js, SQL, or Python and comfort with writing production-quality code in customer-facing or internal engineering contexts."
+- ashby:notion:10437426-14c8-4c45-8075-67959ce80393 (random_reject, filter reject): T08 matched "LLM" in text [5217:5220]; sentence: "Experience designing or implementing AI-powered workflows, including work with MCPs, APIs, LLM applications, prompt engineering, retrieval/RAG systems or workflow orchestration."
+- ashby:notion:10437426-14c8-4c45-8075-67959ce80393 (random_reject, filter reject): T14 matched "RAG" in text [5265:5268]; sentence: "Experience designing or implementing AI-powered workflows, including work with MCPs, APIs, LLM applications, prompt engineering, retrieval/RAG systems or workflow orchestration."
 - greenhouse:stripe:5601879 (near_decision, filter reject): R05 matched "Data Scientist" in title [0:14]; sentence: "Data Scientist"
 - greenhouse:stripe:5601879 (near_decision, filter reject): T01 matched "Python" in text [2511:2517]; sentence: "Proficiency in SQL and a computing language such as Python or R"
 - greenhouse:stripe:5601879 (near_decision, filter reject): T06 matched "machine learning" in text [825:841]; sentence: "We're looking for data scientists with a passion for analyzing data, building machine learning and statistical models, and running experiments to drive impact."
