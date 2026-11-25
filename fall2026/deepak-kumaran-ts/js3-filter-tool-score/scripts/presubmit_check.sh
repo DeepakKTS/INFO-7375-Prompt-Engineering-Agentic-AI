@@ -12,6 +12,7 @@ fail=0
 bad()  { echo "FAIL  $*"; fail=1; }
 good() { echo "ok    $*"; }
 MARK='TODO''(Deepak)'   # built in two parts so this file does not contain the marker
+FINAL_AUDIT='audit/snapshots/audit-v1''@''65c9863.csv'   # final audit verdicts; "@" split so check 8 does not match this file
 
 git rev-parse --is-inside-work-tree >/dev/null 2>&1 || { echo "FAIL  not inside a git repo"; exit 1; }
 PREFIX="$(git rev-parse --show-prefix)"; PREFIX="${PREFIX%/}"
@@ -22,7 +23,7 @@ RAW='^(runs/[^/]+/raw/.*|evidence/manual-capture/[^/]+/[^/]+\.body|evidence/manu
 
 # 1. Required files
 for f in README.md FILTER.md AUDIT.md SHORTLIST.md MCP_EVAL.md SCORE.md SOURCES.md SIGNOFF.md FRICTIONAL.md \
-         requirements.txt config/boards.json config/budgets.json audit/audit-v1.csv "audit/snapshots/audit-v1@65c9863.csv" shortlist/claims.csv \
+         requirements.txt config/boards.json config/budgets.json audit/audit-v1.csv "$FINAL_AUDIT" shortlist/claims.csv \
          labels/heldout.csv jobwatch/filter.py jobwatch/mcp_server.py scripts/mcp_client.py; do
   echo "$TRACKED" | grep -qx "$f" && good "tracked: $f" || bad "missing or untracked: $f"
 done
@@ -48,7 +49,6 @@ else bad "held-out draw does not precede the first commit of jobwatch/filter.py"
 
 # 4. At least 30 random rejects with a verdict, in the final audit verdicts: the committed snapshot of the
 #    third pass (65c9863). audit/audit-v1.csv at HEAD holds an unused fourth pass (f0568bc, 4 of 45).
-FINAL_AUDIT='audit/snapshots/audit-v1@65c9863.csv'
 n="$(git show "HEAD:./$FINAL_AUDIT" 2>/dev/null | "$PY" -c '
 import csv, sys
 rows = csv.DictReader(l for l in sys.stdin if not l.startswith("# "))
