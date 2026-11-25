@@ -43,7 +43,7 @@ Origin: **hand-set (Deepak)** = chosen by Deepak in FILTER.md or at a gate; **ha
 
 ## 2. Experiments, one change to one object at a time, on the held-out postings
 
-The held-out postings are the 40 drawn in 30c52ef (stratum A 30, stratum B 10), found by redrawing with the recorded seeds. Labels: Deepak's, committed in 8625eea. The label-based numbers (agreement, precision, recall and their exact intervals) are produced by `python -m jobwatch experiment-report` into `experiments/results.md` (section 3).
+The held-out postings are the 40 drawn in 30c52ef (stratum A 30, stratum B 10), found by redrawing with the recorded seeds. Labels: Deepak's first pass (8625eea), committed empty in e6fe828 after a `label --clear` and restored to the first-pass content in 3d130ae; the report uses 3d130ae. The label-based numbers (agreement, precision, recall and their exact intervals) are produced by `python -m jobwatch experiment-report` into `experiments/results.md` (section 3).
 
 ### E1. The filter file: v1 against the final version
 
@@ -67,7 +67,13 @@ The held-out postings are the 40 drawn in 30c52ef (stratum A 30, stratum B 10), 
 
 ## 3. Results against the held-out labels
 
-`experiments/results.md`, written by `python -m jobwatch experiment-report --dataset data/postings-20261125T200226Z.jsonl --heldout-seed-a 7375011 --heldout-seed-b 7375012`. TODO(Deepak): run it (it reads labels/heldout.csv, which Claude Code's permission check refused to let Claude Code open in this session) and commit `experiments/results.json` and `experiments/results.md`; then the numbers belong here, per stratum, with the baseline's run-to-run movement for E3. Known limit of these labels: they are the first labeling pass of 2026-11-25 (8625eea), made before the labeler's "r does not mean reject" hint; the audit's first pass from the same session had mis-keys (AUDIT.md section 1), and the held-out labels were not relabeled.
+From `experiments/results.md` and `experiments/results.json`, written by Deepak with `python -m jobwatch experiment-report --dataset data/postings-20261125T200226Z.jsonl --heldout-seed-a 7375011 --heldout-seed-b 7375012` and committed in db0670b (on the held-out labels of 3d130ae). Per stratum, never pooled. Rates are k/n with the exact (Clopper-Pearson) 95% interval; abstentions (none here) would be excluded.
+
+- Held-out labels: stratum A 20 of 30 relevant, stratum B 8 of 10 relevant; 2 OVERRIDEs.
+- E1 (v1 = final, and each rejected candidate C1 to C5): every arm keeps 0, rejects 30 (A) and 10 (B), abstains 0. Agreement with the labels: A 10/30 = 0.333 [0.173, 0.528]; B 2/10 = 0.200 [0.025, 0.556]. Precision: no denominator (0 kept). Recall: A 0/20 = 0.000 [0.000, 0.168]; B 0/8 = 0.000 [0.000, 0.369]. The arms do not differ on any count.
+- E2 (location weight 2 → 0): both arms identical to E1's numbers (A agreement 10/30, recall 0/20; B 2/10, 0/8). The setting changes no decision on this set.
+- E3 (title plus text, twice; title only, once): every run said not_relevant to all 40. Agreement A 10/30 = 0.333 [0.173, 0.528], B 2/10 = 0.200 [0.025, 0.556] in every run; precision no denominator; recall A 0/20, B 0/8. Labels moved: baseline run 1 vs run 2 0/30 (A), 0/10 (B); baseline vs title only 0/30 (A), 0/10 (B). The change moved no more than the identical runs, so no conclusion about the context change can be drawn.
+- Known limits of these labels: they are the first labeling pass (8625eea, restored in 3d130ae), made before the labeler's "r does not mean reject" hint and never relabeled; the audit's first pass from the same session had mis-keys (AUDIT.md section 1).
 
 ## 4. What persistence is not proof of
 
