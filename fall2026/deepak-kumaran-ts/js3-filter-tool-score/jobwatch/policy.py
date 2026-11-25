@@ -90,11 +90,17 @@ def is_within(path, base):
 
 
 class Policy:
-    """GATE.md section 5. `root` is the assignment folder; `run_id` names the one writable run dir."""
+    """GATE.md section 5. `root` is the assignment folder; `run_id` names the one writable run dir.
 
-    def __init__(self, root, run_id=None):
+    JS3: `read_dirs` and `write_dirs` let a JS3 command name exactly the folders it may read and
+    write (for example the dataset builder reads runs/ and writes data/). The defaults keep the
+    JS2 policy unchanged: the GATE.md read list and no extra writable folder."""
+
+    def __init__(self, root, run_id=None, *, read_dirs=READ_DIRS, write_dirs=()):
         self.root = os.path.realpath(root)
         self.run_id = run_id
+        self.read_dirs = tuple(read_dirs)
+        self.write_dirs = tuple(write_dirs)
         self._state_commit_armed = None
 
     # --- the end-of-run state replace (GATE.md sections 1 and 5) ---------------------------
@@ -141,15 +147,18 @@ class Policy:
 
     def _check_read(self, path):
         real = resolve(path, self.root)
-        for d in READ_DIRS:
+        for d in self.read_dirs:
             if is_within(real, self._dir(d)):
                 return Decision(ALLOW, "read", path, f"read inside {d}/")
-        return Decision(DENY, "read", path, "read outside config/, examples/, schema/, fixtures/, state/, runs/")
+        return Decision(DENY, "read", path, "read outside " + ", ".join(f"{d}/" for d in self.read_dirs))
 
     def _check_write(self, path):
         real = resolve(path, self.root)
         if self.run_id and is_within(real, self._dir("runs", self.run_id)):
             return Decision(ALLOW, "write", path, f"write inside runs/{self.run_id}/")
+        for d in self.write_dirs:
+            if is_within(real, self._dir(d)):
+                return Decision(ALLOW, "write", path, f"write inside {d}/ (JS3 command)")
         if real == self._dir(STATE_FILE) and self._state_commit_armed:
             return Decision(ALLOW, "write", path, f"end-of-run state replace ({self._state_commit_armed})")
         if is_within(real, self._dir("state")):

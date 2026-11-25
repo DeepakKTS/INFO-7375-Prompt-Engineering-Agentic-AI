@@ -150,6 +150,12 @@ def _dispatch(args, opener, client, now):
 
 def main(argv=None, *, opener=None, anthropic_client=None, now=None, clock=None, sleep=None, approver=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    from jobwatch.js3cli import JS3_COMMANDS
+
+    if argv and argv[0] in JS3_COMMANDS:
+        from jobwatch import js3cli
+
+        return js3cli.main(argv)
     if (argv and argv[0] in JS2_COMMANDS) or _is_loop_replay(argv):
         return _main_js2(argv, opener, now, clock, sleep, approver)
     from jobwatch.errors import Stop
