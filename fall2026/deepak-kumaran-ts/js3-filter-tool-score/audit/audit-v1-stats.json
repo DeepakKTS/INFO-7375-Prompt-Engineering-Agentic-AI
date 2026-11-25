@@ -390,6 +390,7 @@
       "checklist": {
         "all_yes": 3,
         "answered": 3,
+        "failed_experience": 0,
         "failed_family": 0,
         "failed_location": 0,
         "failed_seniority": 0
@@ -404,6 +405,7 @@
       "checklist": {
         "all_yes": 6,
         "answered": 12,
+        "failed_experience": 0,
         "failed_family": 4,
         "failed_location": 2,
         "failed_seniority": 0
@@ -487,6 +489,7 @@
       "checklist": {
         "all_yes": 9,
         "answered": 30,
+        "failed_experience": 0,
         "failed_family": 10,
         "failed_location": 8,
         "failed_seniority": 3

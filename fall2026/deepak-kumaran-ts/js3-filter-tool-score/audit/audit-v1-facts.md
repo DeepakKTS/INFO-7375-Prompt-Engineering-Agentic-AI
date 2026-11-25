@@ -8,11 +8,11 @@
 
 Checklist answers (FILTER.md section 0; the questions stop at the first n, so a later check is not asked):
 
-| Group | Answered with checklist | Failed job family | Failed seniority | Failed location | All three y |
-|---|---|---|---|---|---|
-| close_call_keep | 3/3 | 0/3 | 0/3 | 0/3 | 3/3 |
-| random_reject | 30/30 | 10/30 | 3/30 | 8/30 | 9/30 |
-| near_decision | 12/12 | 4/12 | 0/12 | 2/12 | 6/12 |
+| Group | Answered with checklist | Failed job family | Failed seniority | Failed location | Failed experience | All checks y |
+|---|---|---|---|---|---|---|
+| close_call_keep | 3/3 | 0/3 | 0/3 | 0/3 | 0/3 | 3/3 |
+| random_reject | 30/30 | 10/30 | 3/30 | 8/30 | 0/30 | 9/30 |
+| near_decision | 12/12 | 4/12 | 0/12 | 2/12 | 0/12 | 6/12 |
 
 Random rejects: miss rate 9/30 = 0.3000; exact (Clopper-Pearson) 95% interval [0.1473, 0.4940] (jobwatch/stats.py).
 Sampling frame: 1242 rejects (all v1 rejects outside the held-out set; 1282 rejects in the run). Interval times frame: 183.0 to 613.5 relevant postings among the frame's rejects.
