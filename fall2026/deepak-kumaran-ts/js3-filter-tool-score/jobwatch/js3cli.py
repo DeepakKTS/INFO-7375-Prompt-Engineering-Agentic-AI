@@ -11,6 +11,8 @@ every disk access through jobwatch/tools.py.
                                        reads data/; writes data/filter-<version>.jsonl
     audit-sheet --dataset <jsonl> --filter <jsonl> --seed N --heldout-seed-a A --heldout-seed-b B
                                        reads data/; writes audit/audit-<version>.csv, data/texts/
+    audit-append-near --dataset <jsonl> --filter <jsonl> --sheet <csv> --heldout-seed-a A --heldout-seed-b B
+                                       reads data/, audit/; rewrites the sheet with the near-decision rows appended
 """
 import argparse
 import os
@@ -19,7 +21,7 @@ import sys
 from jobwatch.policy import Policy
 from jobwatch.tools import Tools
 
-JS3_COMMANDS = ("dataset", "heldout", "label", "filter", "audit-sheet")
+JS3_COMMANDS = ("dataset", "heldout", "label", "filter", "audit-sheet", "audit-append-near")
 LABEL_FOLDERS = ("labels", "audit", "shortlist")
 
 
@@ -47,6 +49,12 @@ def build_parser():
     a.add_argument("--seed", type=int, required=True)
     a.add_argument("--heldout-seed-a", type=int, required=True)
     a.add_argument("--heldout-seed-b", type=int, required=True)
+    an = sub.add_parser("audit-append-near", help="append the near-decision group to an audit sheet, once")
+    an.add_argument("--dataset", required=True)
+    an.add_argument("--filter", required=True)
+    an.add_argument("--sheet", required=True)
+    an.add_argument("--heldout-seed-a", type=int, required=True)
+    an.add_argument("--heldout-seed-b", type=int, required=True)
     return parser
 
 
@@ -142,13 +150,26 @@ def cmd_audit_sheet(args):
     return 0
 
 
+def cmd_audit_append_near(args):
+    from jobwatch import audit
+
+    run_id = _run_id_of(args.dataset)
+    tools = tools_for(read_dirs=("data", "audit"), write_dirs=(args.sheet, "data/texts"))
+    lines, _ = _load_dataset(tools, args.dataset)
+    outputs = _load_jsonl(tools, args.filter)
+    hk = audit.heldout_keys(lines, args.heldout_seed_a, args.heldout_seed_b)
+    new = audit.append_near_decision(tools, lines, outputs, run_id, hk, args.sheet)
+    print(f"audit-append-near: {args.sheet}: {len(new)} near_decision rows appended")
+    return 0
+
+
 def main(argv):
     try:
         args = build_parser().parse_args(argv)
     except SystemExit as e:
         return e.code if isinstance(e.code, int) else 2
     try:
-        return {"dataset": cmd_dataset, "heldout": cmd_heldout, "label": cmd_label, "filter": cmd_filter, "audit-sheet": cmd_audit_sheet}[args.command](args)
+        return {"dataset": cmd_dataset, "heldout": cmd_heldout, "label": cmd_label, "filter": cmd_filter, "audit-sheet": cmd_audit_sheet, "audit-append-near": cmd_audit_append_near}[args.command](args)
     except Exception as e:
         print(f"jobwatch: {args.command}: {type(e).__name__}: {e}", file=sys.stderr)
         return 1

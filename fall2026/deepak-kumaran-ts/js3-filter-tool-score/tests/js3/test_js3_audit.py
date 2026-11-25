@@ -46,3 +46,34 @@ def test_shortfall_when_there_are_no_scored_rejects():
     g, pools = audit.draw(o, set(), seed=1)
     assert [len(g[k]) for k in audit.SIZES] == [0, 3, 30, 0]
     assert pools["close_call_reject"] == 0 and pools["random_keep"] == 0
+
+
+# --- near-decision group ----------------------------------------------------------------------------
+def role_out(i, decision, rule="R01"):
+    o = out(i, decision, None if decision == "reject" else 10)
+    o["matched"] = [{"rule": rule, "field": "title"}]
+    return o
+
+
+def test_near_decision_takes_every_role_matched_reject_minus_heldout_and_drawn():
+    outs = [role_out(1, "reject"), role_out(2, "reject"), role_out(3, "keep"), role_out(4, "reject", rule="X05"),
+            {**out(5, "reject", None), "matched": []}, role_out(6, "reject")]
+    picked = audit.near_decision(outs, heldout_keys={"seeded:b:2"}, already={"seeded:b:6"})
+    assert [o["key"] for o in picked] == ["seeded:b:1"]
+
+
+def test_append_keeps_existing_rows_and_adds_one_comment(tmp_path):
+    from jobwatch import sheets
+    from jobwatch.policy import Policy
+    from jobwatch.tools import Tools
+    tools = Tools(Policy(str(tmp_path), read_dirs=("audit", "data"), write_dirs=("audit", "data/texts")))
+    (tmp_path / "audit").mkdir()
+    old_rows = [{"posting_key": "seeded:b:9", "group": "random_reject", "title": "SEEDED", "location": "", "url": "",
+                 "text_path": "data/texts/x.txt", "verdict": "", "override_reason": ""}]
+    (tmp_path / "audit" / "a.csv").write_bytes(sheets.sheet_bytes(["head", "verdict: ..."], audit.COLUMNS, old_rows))
+    lines = [{"key": f"seeded:b:{i}", "board": "seeded:b", "posting_id": str(i), "url": None, "title": f"SEEDED {i}",
+              "location": None, "text": "t"} for i in (1, 9)]
+    new = audit.append_near_decision(tools, lines, [role_out(1, "reject"), role_out(9, "reject")], "SEEDED", set(), "audit/a.csv")
+    comments, _, rows = sheets.parse_sheet((tmp_path / "audit" / "a.csv").read_bytes())
+    assert rows[0] == old_rows[0] and [r["posting_key"] for r in rows] == ["seeded:b:9", "seeded:b:1"] and len(new) == 1
+    assert comments[0] == "head" and comments[-1] == "verdict: ..." and comments[1].startswith("near_decision: 1 drawn")

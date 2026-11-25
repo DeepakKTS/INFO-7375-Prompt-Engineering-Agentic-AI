@@ -104,3 +104,39 @@ def write_sheet(tools, lines, outputs, run_id, version, seed, hk, path=None):
     comments.append("verdict: relevant or not_relevant (FILTER.md section 0). override_reason: only for an OVERRIDE.")
     sheets.write_sheet(tools, path, comments, COLUMNS, rows)
     return groups, pools, path
+
+
+# --- near-decision group (FILTER.md section 2, added after measuring v1) ---------------------------
+NEAR = "near_decision"
+
+
+def near_decision(outputs, heldout_keys, already):
+    """Every rejected posting with a role word (R01-R10) in its title, minus the held-out set and
+    anything already drawn; all of them, in the section 2 tie order. No sampling."""
+    picked = [o for o in outputs if o.get("scope") != "board" and o["decision"] == "reject"
+              and any(m["rule"].startswith("R") and m["field"] == "title" for m in o["matched"])
+              and o["key"] not in heldout_keys and o["key"] not in already]
+    return sorted(picked, key=tie_key)
+
+
+def append_near_decision(tools, lines, outputs, run_id, hk, path):
+    """Append the near-decision rows after the existing groups. Existing rows, columns and seeds
+    are unchanged; one comment line is added. Refuses if the group is already in the sheet."""
+    comments, columns, rows = sheets.read_sheet(tools, path)
+    if tuple(columns) != COLUMNS:
+        raise ValueError(f"{path}: unexpected columns {columns}")
+    if any(r["group"] == NEAR for r in rows):
+        raise FileExistsError(f"{path} already has the {NEAR} group")
+    picked = near_decision(outputs, hk, {r["posting_key"] for r in rows})
+    by_key = {ln["key"]: ln for ln in lines}
+    paths = sheets.write_texts(tools, [by_key[o["key"]] for o in picked], run_id)
+    new = [{"posting_key": o["key"], "group": NEAR, "title": by_key[o["key"]]["title"],
+            "location": by_key[o["key"]]["location"] if by_key[o["key"]]["location"] is not None else "",
+            "url": by_key[o["key"]]["url"] or "", "text_path": paths[o["key"]], "verdict": "", "override_reason": ""}
+           for o in picked]
+    insert_at = len(comments) - 1 if comments and comments[-1].startswith("verdict:") else len(comments)
+    comments = comments[:insert_at] + [
+        f"{NEAR}: {len(new)} drawn, all of the pool (no sampling); added after measuring v1 (FILTER.md section 2), "
+        f"appended after the groups above; their rows and the audit seed are unchanged."] + comments[insert_at:]
+    sheets.write_sheet(tools, path, comments, COLUMNS, rows + new)
+    return new
