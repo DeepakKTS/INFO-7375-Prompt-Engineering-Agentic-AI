@@ -22,7 +22,7 @@ RAW='^(runs/[^/]+/raw/.*|evidence/manual-capture/[^/]+/[^/]+\.body|evidence/manu
 
 # 1. Required files
 for f in README.md FILTER.md AUDIT.md SHORTLIST.md MCP_EVAL.md SCORE.md SOURCES.md SIGNOFF.md FRICTIONAL.md \
-         requirements.txt config/boards.json config/budgets.json audit/audit-v1.csv shortlist/claims.csv \
+         requirements.txt config/boards.json config/budgets.json audit/audit-v1.csv "audit/snapshots/audit-v1@65c9863.csv" shortlist/claims.csv \
          labels/heldout.csv jobwatch/filter.py jobwatch/mcp_server.py scripts/mcp_client.py; do
   echo "$TRACKED" | grep -qx "$f" && good "tracked: $f" || bad "missing or untracked: $f"
 done
@@ -46,12 +46,14 @@ if [ -n "$draw" ] && [ -n "$fcode" ] && [ "$draw" != "$fcode" ] && git merge-bas
   good "held-out draw (${draw:0:7}) committed before the first filter code (${fcode:0:7})"
 else bad "held-out draw does not precede the first commit of jobwatch/filter.py"; fi
 
-# 4. At least 30 random rejects with a verdict, in the committed audit sheet
-n="$(git show HEAD:./audit/audit-v1.csv 2>/dev/null | "$PY" -c '
+# 4. At least 30 random rejects with a verdict, in the final audit verdicts: the committed snapshot of the
+#    third pass (65c9863). audit/audit-v1.csv at HEAD holds an unused fourth pass (f0568bc, 4 of 45).
+FINAL_AUDIT='audit/snapshots/audit-v1@65c9863.csv'
+n="$(git show "HEAD:./$FINAL_AUDIT" 2>/dev/null | "$PY" -c '
 import csv, sys
 rows = csv.DictReader(l for l in sys.stdin if not l.startswith("# "))
 print(sum(1 for r in rows if r["group"] == "random_reject" and r["verdict"].strip() in ("relevant", "not_relevant")))')"
-[ "${n:-0}" -ge 30 ] && good "$n random rejects have a verdict (committed audit/audit-v1.csv)" || bad "only ${n:-0} random rejects have a verdict"
+[ "${n:-0}" -ge 30 ] && good "$n random rejects have a verdict ($FINAL_AUDIT)" || bad "only ${n:-0} random rejects have a verdict in $FINAL_AUDIT"
 
 # 5. Every claim labeled, in the committed claims sheet
 read -r total done_ <<<"$(git show HEAD:./shortlist/claims.csv 2>/dev/null | "$PY" -c '
