@@ -8,6 +8,9 @@ One row at a time, starting at the first row whose answer column is empty (so it
   - claims sheets (columns "claim" and "note"): shows the claim, its field and quote, then the
     posting text, paged, and asks s = supported, c = contradicted, i = insufficient, then an
     optional note; writes "label" and "note".
+At the top of every posting row it prints RELEVANT_HINT, so r is never read as "reject".
+`python -m jobwatch label --clear <csv>` empties the answer and reason columns (label or verdict,
+and override_reason or note) after Deepak types the file name to confirm; nothing else changes.
 It saves the sheet after every answer and changes no other column. It never shows a score, a
 decision, a matched rule, an audit group, a stratum or a pre-label: it prints only the posting
 key, the claim columns named above and the text file. All disk access is through tools.
@@ -20,6 +23,7 @@ PAGE_LINES = 30
 WIDTH = 100
 POSTING_ANSWERS = {"r": "relevant", "n": "not_relevant"}
 CLAIM_ANSWERS = {"s": "supported", "c": "contradicted", "i": "insufficient"}
+RELEVANT_HINT = "r = RELEVANT to Riley (worth her time), n = NOT relevant. r does not mean reject."
 
 
 def sheet_kind(columns):
@@ -59,6 +63,24 @@ def _show_and_ask(text, ask, out, prompt_choices, header):
                        set(prompt_choices) | {"q"})
 
 
+def clear(tools, path, ask=input, out=print):
+    """Empty the answer and reason columns after the file name is typed to confirm. Returns 0, or 1 if not confirmed."""
+    comments, columns, rows = sheets.read_sheet(tools, path)
+    _, answer_col, reason_col = sheet_kind(columns)
+    cells = sum(bool((r.get(c) or "").strip()) for r in rows for c in (answer_col, reason_col))
+    name = path.replace("\\", "/").rsplit("/", 1)[-1]
+    typed = ask(f"This empties the {answer_col} and {reason_col} columns of {path} ({cells} non-empty cells in "
+                f"{len(rows)} rows). Type the file name ({name}) to confirm: ").strip()
+    if typed not in (name, path):
+        out(f"Not confirmed; {path} is unchanged.")
+        return 1
+    for r in rows:
+        r[answer_col], r[reason_col] = "", ""
+    sheets.write_sheet(tools, path, comments, columns, rows)
+    out(f"Cleared {cells} cells ({answer_col} and {reason_col}) in {len(rows)} rows of {path}.")
+    return 0
+
+
 def run(tools, path, ask=input, out=print):
     comments, columns, rows = sheets.read_sheet(tools, path)
     kind, answer_col, reason_col = sheet_kind(columns)
@@ -70,6 +92,8 @@ def run(tools, path, ask=input, out=print):
         body = tools.read_file(row["text_path"]).decode("utf-8")
         header = f"row {i + 1} of {len(rows)} ({row.get('posting_key', '')})"
         out(f"\n===== {header} =====")
+        if kind == "posting":
+            out(RELEVANT_HINT)
         if kind == "claims":
             out(f"Claim: {row['claim']}\nField: {row.get('field', '')}\nQuote: {row.get('quote', '')}\n")
             a = _show_and_ask(body, ask, out, list(CLAIM_ANSWERS), header)

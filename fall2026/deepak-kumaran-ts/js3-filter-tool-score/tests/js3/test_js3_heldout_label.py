@@ -161,3 +161,49 @@ def test_label_command_refuses_a_sheet_outside_the_three_folders(tmp_path, monke
     (tmp_path / "x.csv").write_text("label,override_reason\n")
     assert js3cli.main(["label", "x.csv"]) == 1
     assert "must be directly in one of labels, audit, shortlist" in capsys.readouterr().err
+
+
+# --- clear and the relevance hint (added after the first audit pass had mis-keys) ------------------
+def answered_sheet(tmp_path, folder="audit"):
+    cols = ["posting_key", "group", "text_path", "verdict", "override_reason"]
+    rows = [{"posting_key": f"k{i}", "group": "random_reject", "text_path": f"data/texts/t{i}.txt",
+             "verdict": "relevant" if i % 2 else "not_relevant", "override_reason": "why" if i == 1 else ""} for i in range(4)]
+    return make_sheet(tmp_path, cols, rows, folder=folder, name="audit-SEEDED.csv"), rows
+
+
+def test_clear_needs_the_file_name_typed_and_otherwise_changes_nothing(tmp_path):
+    path, _ = answered_sheet(tmp_path)
+    before = (tmp_path / path).read_bytes()
+    out = []
+    assert label.clear(tools_at(tmp_path, write=("audit",), allow_rewrite=True), path, ask=scripted(["yes"]), out=out.append) == 1
+    assert (tmp_path / path).read_bytes() == before and "unchanged" in out[-1]
+
+
+def test_clear_empties_only_the_answer_and_reason_columns_and_reports_the_count(tmp_path):
+    path, rows = answered_sheet(tmp_path)
+    out = []
+    assert label.clear(tools_at(tmp_path, write=("audit",), allow_rewrite=True), path,
+                       ask=scripted(["audit-SEEDED.csv"]), out=out.append) == 0
+    comments, columns, got = sheets.read_sheet(tools_at(tmp_path), path)
+    assert all(r["verdict"] == "" and r["override_reason"] == "" for r in got)
+    assert [(r["posting_key"], r["group"], r["text_path"]) for r in got] == [(r["posting_key"], r["group"], r["text_path"]) for r in rows]
+    assert comments == ["SEEDED comment"] and out[-1].startswith("Cleared 5 cells")
+
+
+def test_clear_on_a_heldout_style_sheet_uses_label_and_override_reason(tmp_path):
+    cols = ["posting_key", "stratum", "text_path", "label", "override_reason"]
+    path = make_sheet(tmp_path, cols, [{"posting_key": "k", "stratum": "A", "text_path": "data/texts/t.txt",
+                                        "label": "relevant", "override_reason": ""}])
+    label.clear(tools_at(tmp_path, write=("labels",), allow_rewrite=True), path, ask=scripted([path]), out=lambda s: None)
+    _, _, got = sheets.read_sheet(tools_at(tmp_path), path)
+    assert (got[0]["label"], got[0]["stratum"]) == ("", "A")
+
+
+def test_every_posting_row_starts_with_the_relevance_hint(tmp_path):
+    cols = ["posting_key", "group", "score", "text_path", "verdict", "override_reason"]
+    path = make_sheet(tmp_path, cols, posting_rows(2), folder="audit")
+    out = []
+    label.run(tools_at(tmp_path, write=("audit",), allow_rewrite=True), path, ask=scripted(["r", "n"]), out=out.append)
+    headers = [i for i, s in enumerate(out) if s.startswith("\n=====")]
+    assert len(headers) == 2 and all(out[i + 1] == label.RELEVANT_HINT for i in headers)
+    assert label.RELEVANT_HINT == "r = RELEVANT to Riley (worth her time), n = NOT relevant. r does not mean reject."
