@@ -12,7 +12,7 @@ Job-Search Agent 3. Facts in sections 1 to 6 were written by Claude Code (claude
   3. Third pass, final, used everywhere below: cleared and relabeled with `python -m jobwatch label --checklist`, which asks the three FILTER.md section 0 checks per row and derives the verdict from them (commit 000a284), committed in 65c9863. 13 of 45 verdicts differ from the second pass. In this pass 15 rows have a check answer that contradicts the question's own wording: the seniority answer is y on 8 rows whose titles contain a word the question names (Manager 4, Intern 3, Staff 1), and the location answer is y on 8 rows whose location is not one the question names (Singapore, Washington D.C., North America, San Francisco 2, Chicago, London, N/A); one row (Staff Machine Learning Engineer, Radar) has both. Found by a scratch comparison of `audit/audit-v1.csv` at 65c9863 with the question texts in `jobwatch/label.py`; not computed by `audit-stats`, which by Deepak's decision does not check checklist rows.
   4. A fourth pass with `python -m jobwatch label --family` (seniority and location applied mechanically, commits f0348bd and 76f7bad) was started by Deepak and stopped after 4 of 45 rows; it was not committed and is not used. Deepak then decided not to relabel again, so the third pass is final. The Phase 3d measurements use a byte-identical copy of the committed third pass, `audit/snapshots/audit-v1@65c9863.csv` (commit a090720).
 - The first two passes were replaced because answers contradicted the labeling rule's wording; the final third pass still has the 15 contradicting answers above, and every number below rests on it as committed.
-- Facts: `python -m jobwatch audit-stats` wrote `audit/audit-v1-stats.json` and `audit/audit-v1-facts.md`; `scripts/clopper_pearson_check.py 9 30` wrote `audit/audit-v1-ci-check.txt` (commit fb02ee4). Earlier passes' versions of these files are in commits 9a055be and 0ffa01e.
+- Facts: `python -m jobwatch audit-stats` wrote `audit/audit-v1-stats.json` and `audit/audit-v1-facts.md`; `scripts/clopper_pearson_check.py 9 30` wrote `audit/audit-v1-ci-check.txt` (commit fb02ee4; the facts files were regenerated in 520fee6 to add a failed-experience column, 0 in every group, with no other change). Earlier passes' versions of these files are in commits 9a055be and 0ffa01e.
 
 | Group (FILTER.md section 2) | Asked | Drawn | Pool | Note |
 |---|---|---|---|---|
@@ -36,7 +36,7 @@ An error is a kept posting judged not_relevant, or a rejected posting judged rel
 
 Checklist answers (the questions stop at the first n, so a later check is not asked):
 
-| Group | Answered with checklist | Failed job family | Failed seniority | Failed location | All three y |
+| Group | Answered with checklist | Failed job family | Failed seniority | Failed location | All three y (no experience question in this pass) |
 |---|---|---|---|---|---|
 | close_call_keep | 3/3 | 0/3 | 0/3 | 0/3 | 3/3 |
 | random_reject | 30/30 | 10/30 | 3/30 | 8/30 | 9/30 |
