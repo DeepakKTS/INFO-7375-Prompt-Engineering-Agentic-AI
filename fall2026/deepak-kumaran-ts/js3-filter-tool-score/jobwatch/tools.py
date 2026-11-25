@@ -240,7 +240,8 @@ class Tools:
             raise PolicyDenied(decision)
 
         real = policy_mod.resolve(path, self.policy.root)
-        if not bookkeeping and not self.allow_rewrite:
+        # Appends are limited to append_names (checked above), so the repeat rule covers replaces only.
+        if not bookkeeping and not self.allow_rewrite and mode != "append":
             if real in self._writes:
                 self._event("write_file", args, decision, "REPEAT")
                 raise RepeatRefused(("write_file", real))
