@@ -103,6 +103,7 @@ All numbers in this section are hand-set.
 - Threshold T = 8. A posting is kept when score >= 8. Reason: a posting should show both a relevant title and substantive ML or AI content in its text. With location as a gate, 5 + 2 = 7, so one topic word is enough. I accept that a single word such as Python can tip a posting over; the reject audit's close calls will show whether that is too loose.
 - Ties: score descending, then board, then posting id ascending, compared as strings. The board key is system:slug, compared lexicographically as a string.
 - Close calls: the 10 rejected and the 5 kept postings whose scores are nearest T. Gate-rejected postings receive a null score and are excluded from nearest-threshold selection. Only scored postings are eligible for the close-call audit. Ties are broken at random with the recorded audit seed. If fewer than 10 scored rejects or 5 scored keeps exist, all of them are audited, and the shortfall is reported. Reason: 10 rejected and 5 kept postings provide manageable close-call audit samples. Abstained postings also receive a null score and are not close-call eligible. Audit groups are drawn in the order close calls, random rejects, random keeps; each draw excludes postings already drawn.
+- Near-decision group (added after measuring v1): every posting that has a role word (R01 to R10) in its title but is rejected (by exclusion, location or E01), excluding the held-out set and anything already drawn. All of them are audited; no sampling. Reason: with role and location as gates, v1 has 0 scored rejects, so these are the postings nearest the actual decision boundary.
 - Every random draw (tie-breaks, audit samples, the held-out set) sorts the candidates by the section 2 tie order first, then draws with Python's random.Random(seed).sample, and records the seed.
 
 ## 3. Evidence rules
@@ -184,3 +185,4 @@ Expected exit: INCOMPLETE (3) because the deliberate failure board fails. Any ot
 |---|---|---|---|---|---|---|
 | v1 | 2026-11-25 | the two clarifications above | not measured (recorded before the filter existed) | n/a | clarification | see git log |
 | v1 | 2026-11-25 | the two clarifications above | not measured (recorded before any verdicts) | n/a | clarification | see git log |
+| v1 | 2026-11-25 | near-decision audit group added | filter v1 on run 20261125T200226Z: 0 scored rejects, 17 role-matched gate rejects | close-call rejects 0 → near-decision 12 | added | see git log |
