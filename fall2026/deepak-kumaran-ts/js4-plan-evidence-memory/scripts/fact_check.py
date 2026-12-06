@@ -1,6 +1,6 @@
 """Fact check: every hash, number, path and test name in the given .md files must exist in a
 committed file (at HEAD) other than the .md file itself, or (paths) exist in HEAD, or (hashes) be
-a commit. Run from the js4-plan-evidence-memory folder:  python3 fact_check.py FILE.md ...
+a commit. Run from the js4-plan-evidence-memory folder:  python3 fact_check.py FILE.md ... [--ignore=TOKEN]
 Exit 0 when every token is found, 1 otherwise. Prints each missing token with its line."""
 import re
 import subprocess
@@ -41,8 +41,10 @@ def is_commit(h):
     return git("cat-file", "-e", f"{h}^{{commit}}").returncode == 0
 
 
-def main(files):
+def main(files, ignore=()):
     bad = planned = 0
+    if ignore:
+        print(f"fact_check: ignoring tokens (not facts; e.g. a slash in quoted words): {', '.join(ignore)}")
     planned_names = set()
     for md in files:
         for line in open(md, encoding="utf-8"):
@@ -60,6 +62,8 @@ def main(files):
                     bad += 1
                     print(f"{md}:{n}: hash not found: {h}")
             for m in PATH.findall(line):
+                if m in ignore:
+                    continue
                 if m.startswith(("http", "//")) or "." not in m and "/" not in m:
                     continue
                 if PLACEHOLDER.search(m) or (("/" not in m.rstrip("/")) and m in planned_names
@@ -87,4 +91,6 @@ def main(files):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    args = sys.argv[1:]
+    ign = [a.split("=", 1)[1] for a in args if a.startswith("--ignore=")]
+    sys.exit(main([a for a in args if not a.startswith("--ignore=")], ignore=tuple(ign)))
