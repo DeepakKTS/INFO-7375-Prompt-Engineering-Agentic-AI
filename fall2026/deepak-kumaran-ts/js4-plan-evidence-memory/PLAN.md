@@ -2,11 +2,11 @@
 
 Job-Search Agent 4, "The Plan, the Evidence, and the Memory". Deepak Kumaran T S, INFO 7375, fall 2026.
 
-Status: revised after review round 1 (section 6). Drafted by Claude Code (claude-opus-5-5) on
-2026-12-06 from the committed facts (CAPTURE.md, runs/20261125T200226Z, the JS3 code imported at
-e339ff6) and Deepak's Phase 0 and Phase 1 answers (boards: the same six as JS3; two workers split
-by board; liveness cap 6 per run). The draft the reviewer saw is commit 7ea728f. No agent run
-happens before this file is committed with its review.
+Status: revised after review rounds 1 and 2 (section 6). Drafted by Claude Code (claude-opus-5-5)
+on 2026-12-06 from the committed facts (CAPTURE.md, runs/20261125T200226Z, the JS3 code imported
+at e339ff6) and Deepak's Phase 0 and Phase 1 answers (boards: the same six as JS3; two workers
+split by board; liveness cap 6 per run). Round 1 reviewed the draft at 7ea728f and round 2
+reviewed 6d0e0d3. No agent run happens before this file is committed with its review.
 
 Started from: my JS3 agent (personal repo commit 25da6f5), which carries JS2's loop and policy and
 JS1's RECORD rule. Lectern and the Reallocation Engine were not used.
@@ -16,9 +16,9 @@ A run is one day's pass, steps S1 to S10. It has one run id `R`, the UTC time at
 command starts. `Loop.__init__` takes the run id from that time before S1 reads anything
 (jobwatch/loop.py:176-181). The run folder is `runs/R/`. Each step is a separate
 `python -m jobwatch ...` command (S1 and S2 are one command). A step reads only files that earlier
-steps wrote and that are named below. So every hand-off is a file a stranger can open, and each
-step can be re-checked without re-running the network steps. JS4 outputs of a run go in
-`runs/R/js4/`. The shared memory is `state/seen.json`. The shared notes file is
+steps wrote, or the preconditions listed in section 2. So every hand-off is a file a stranger can
+open, and each step can be re-checked without re-running the network steps. JS4 outputs of a run
+go in `runs/R/js4/`. The shared memory is `state/seen.json`. The shared notes file is
 `notes/notes.json`. All network and disk access goes through `jobwatch/tools.py`, and every tool
 call is preceded by `Policy.check()`. Only GET is allowed, only on the exact hosts
 boards-api.greenhouse.io, api.lever.co, api.eu.lever.co and api.ashbyhq.com, only https 443, with
@@ -27,18 +27,37 @@ no redirects. These are the JS2 rules, unchanged.
 The memory (`state/seen.json`, JS4 format) carries:
 - `schema_version` 1, so the JS2 loop can still read it.
 - `version`, an integer that every accepted write increases by exactly 1.
-- `boards.<system:slug>.seen_ids`.
+- `boards.<system:slug>.seen_ids`. An id stays in `seen_ids` once seen: "seen" means seen at
+  least once.
 - `facts`: one record per posting key and claim, each with its provenance: `source_run`,
   `fetched_at`, `url`, `raw_sha256`, `method` (the producer or check name) and `check_status`.
 
-Every write is a compare-and-swap. The writer names the version it read. If the file's current
-version differs, the write is rejected with exit 6 and a trace line, and nothing is merged.
+**How a compare-and-swap is done (changed by review round 2, C5).** The writer names the version
+it read. Every write to state/seen.json or notes/notes.json works like this:
+1. Take an exclusive lock file (`state/seen.json.lock` or `notes/notes.json.lock`, created with
+   O_CREAT|O_EXCL).
+2. Re-read the file's current version.
+3. Compare it with the version the writer read.
+4. If they are equal, write version + 1 by temp file and rename (`jobwatch/evidence.py`
+   atomic_write).
+5. Remove the lock.
 
-**One-time precondition (changed by review C3).** Before the first JS4 run,
-`python -m jobwatch memory init --run runs/20261125T200226Z` writes state/seen.json version 1 from
-the day-1 run. It runs once and refuses if state/seen.json already exists. In JS4 the loop is
-started with `--js4-memory`. With that flag:
-- S1 refuses (ERROR, exit 1) any state/seen.json that is absent or has no integer `version`.
+If the versions differ, the write is rejected with exit 6 and a trace line, and nothing is
+merged. If the lock already exists, the write waits at most 5 seconds and then refuses with
+ERROR. It never breaks another writer's lock. Checking and writing are one step under the lock,
+so two writers that both read version k cannot both write k+1.
+
+**One-time preconditions (changed by review C3, and round 2 C3).** Before the first JS4 run:
+- `python -m jobwatch memory init --run runs/20261125T200226Z` writes state/seen.json version 1
+  from the day-1 run.
+- `python -m jobwatch notes init` writes notes/notes.json version 0.
+
+Each runs once and refuses if its file already exists. In JS4 neither file exists before init:
+there is no state/ or notes/ folder (review round 2, C1, rejected after
+`ls state/ notes/`). In JS4 the loop is started with `--js4-memory`. With that flag:
+- S1 refuses (ERROR, exit 1) any state/seen.json that is absent or has no integer `version`. The
+  loop still writes summary.json with exit ERROR, because the S1 read runs inside the loop's try
+  block and errors go to `_finish` (jobwatch/loop.py:233-242, 267-272).
 - The loop never does its JS2 end-of-run state replace (jobwatch/loop.py:394-396). The state write
   happens only in S8.
 
@@ -49,19 +68,20 @@ replace can never overwrite JS4 memory, and JS2's own tests keep their behaviour
 
 | id | step | command | inputs | outputs | hosts | reads | writes |
 |---|---|---|---|---|---|---|---|
-| S1 | load config and state | inside `python -m jobwatch loop --config config/boards.json --js4-memory` | config/boards.json, config/budgets.json, config/js4_budgets.json, state/seen.json (integer version k, required) | runs/R/state_before.json (the exact bytes read, so version k is on disk); trace lines `read_file` with sha256 | none | config/, state/, examples/, schema/ | runs/R/ |
-| S2 | fetch boards (JS2 loop) | same command | S1 outputs | runs/R/raw/*.body, manifest.json, trace.jsonl, summary.json, trace.md; summary.json `requests_used` (every send, retries included), per-board `status` | the 4 allow-listed hosts | config/, state/, runs/R/ | runs/R/ only; no state write (deferred to S8) |
+| S1 | load config and state | inside `python -m jobwatch loop --config config/boards.json --js4-memory` | config/boards.json, config/budgets.json, state/seen.json (integer version k, required), examples/persona_resume.json, schema/resume.schema.json | runs/R/state_before.json (the exact bytes read, so version k is on disk); trace lines `read_file` with sha256 | none | config/, state/, examples/, schema/ | runs/R/ |
+| S2 | fetch boards (JS2 loop) | same command | S1 outputs | runs/R/raw/*.body, manifest.json, trace.jsonl, summary.json, trace.md; summary.json `requests_used` (S2's sends only, retries included), per-board `status` | the 4 allow-listed hosts | config/, state/, runs/R/ | runs/R/ only; no state write (deferred to S8) |
 | S3 | build the day's dataset | `python -m jobwatch dataset --run runs/R` (JS3) | runs/R/summary.json, manifest.json, raw/*.body | data/postings-R.jsonl, data/postings-R.meta.json | none | runs/R/ | data/ |
 | S4 | diff against state | `python -m jobwatch diff --run runs/R` | data/postings-R.jsonl, runs/R/state_before.json, runs/R/summary.json, state/seen.json | runs/R/js4/diff.json: `new`, `gone_candidates`, `changed` (title, location, remote, pay fields), `unknown` (boards that failed in S2), each fact with its source runs | none | data/, runs/, state/ | runs/R/js4/ |
-| S5 | liveness checks | `python -m jobwatch liveness --run runs/R` | runs/R/js4/diff.json, runs/R/summary.json, runs/R/trace.jsonl (S2 elapsed), config/js4_budgets.json | runs/R/js4/liveness.json (`lookups_sent`, one result per candidate), runs/R/js4/trace.jsonl lines | boards-api.greenhouse.io, api.lever.co, api.eu.lever.co | runs/, config/ | runs/R/js4/ |
-| S6 | claim generation | `python -m jobwatch claims --run runs/R` | data/postings-R.jsonl, runs/R/js4/diff.json, runs/R/js4/liveness.json | runs/R/js4/claims.jsonl: per posting, the claims live, new, location, remote, sponsorship, pay, each with `producer` and, for text claims, the quote with `field` and `raw_file` | none | data/, runs/ | runs/R/js4/ |
-| S7 | evidence checks | `python -m jobwatch check --run runs/R` | runs/R/js4/claims.jsonl, runs/R/raw/*.body, manifest.json, runs/R/trace.jsonl, runs/R/js4/trace.jsonl, summary.json, runs/R/state_before.json | runs/R/js4/checks.json: per claim `pass`, `fail` or `not_stated`, with the check name; `recount` of summary.json from both trace files; a final trace line with the sha256 of checks.json | none | runs/ | runs/R/js4/ |
-| S8 | guarded state write | `python -m jobwatch memory commit --run runs/R --expect-version k` | runs/R/js4/checks.json, runs/R/js4/diff.json, runs/R/state_before.json (k), state/seen.json | state/seen.json at version k+1, or no change; **always** runs/R/js4/state_write.json with `result` = `accepted`, `rejected_stale` or `not_attempted` (with reason) | none | runs/, state/ | state/seen.json (armed once, CAS), runs/R/js4/ |
-| S9 | the two workers' notes writes | `python -m jobwatch workers --run runs/R` (worker A: the Greenhouse boards; worker B: the Lever and Ashby boards; concurrent) | runs/R/js4/claims.jsonl, runs/R/js4/checks.json, runs/R/js4/state_write.json, notes/notes.json (version n) | notes/notes.json at n+1, then n+2 (one CAS write per worker), or no write; **always** runs/R/js4/workers.json with each write's result or `skipped` with reason | none | runs/, notes/ | notes/, runs/R/js4/ |
-| S10 | the report | `python -m jobwatch report --run runs/R` | **full mode:** runs/R/summary.json and runs/R/js4/{diff,liveness,claims,checks,state_write,workers}.json; **stopped-run mode (changed by review C1):** runs/R/summary.json and runs/R/js4/stop.json, or a summary.json whose exit is ERROR or BUDGET_EXHAUSTED | runs/R/js4/report.md and report.json; in stopped-run mode, which step stopped, why, and which files exist | none | runs/, state/, notes/ | runs/R/js4/ |
+| S5 | liveness checks | `python -m jobwatch liveness --run runs/R` | runs/R/js4/diff.json, runs/R/summary.json, runs/R/trace.jsonl (S2 elapsed), config/budgets.json, config/js4_budgets.json | **always** runs/R/js4/liveness.json (`lookups_sent`, `lookups_sent_greenhouse`, `lookups_sent_lever`, one result per candidate) and runs/R/js4/trace.jsonl (possibly with no fetch lines) | boards-api.greenhouse.io, api.lever.co, api.eu.lever.co | runs/, config/ | runs/R/js4/ |
+| S6 | claim generation | `python -m jobwatch claims --run runs/R` | data/postings-R.jsonl, runs/R/js4/diff.json, runs/R/js4/liveness.json | runs/R/js4/claims.jsonl: per posting in today's dataset, the claims live, new, location, remote, sponsorship, pay; per gone candidate, a `gone` claim (changed by review round 2, C9); each claim with `producer`; text claims with the quote, `field` and `raw_file` | none | data/, runs/ | runs/R/js4/ |
+| S7 | evidence checks | `python -m jobwatch check --run runs/R` | runs/R/js4/claims.jsonl, runs/R/js4/liveness.json, runs/R/raw/*.body, manifest.json, runs/R/trace.jsonl, runs/R/js4/trace.jsonl, summary.json, runs/R/state_before.json | runs/R/js4/checks.json: per claim `pass`, `fail` or `not_stated`, with the check name; `recount` (three equalities, below); a final line in runs/R/js4/trace.jsonl with the sha256 of checks.json | none | runs/ | runs/R/js4/ |
+| S8 | guarded state write | `python -m jobwatch memory commit --run runs/R --expect-version k` | runs/R/js4/checks.json, runs/R/js4/diff.json, runs/R/state_before.json (k), state/seen.json | first runs/R/js4/state_write.json `pending`; then state/seen.json at version k+1 or no change; then state_write.json `result` = `accepted`, `rejected_stale` or `not_attempted` (with reason) | none | runs/, state/ | state/seen.json and its lock (CAS), runs/R/js4/ |
+| S9 | the two workers' notes writes | `python -m jobwatch workers --run runs/R` (worker A: the Greenhouse boards; worker B: the Lever and Ashby boards; concurrent) | runs/R/js4/claims.jsonl, runs/R/js4/checks.json, runs/R/js4/state_write.json, notes/notes.json (version n) | notes/notes.json at n+1, then n+2 (one CAS write per worker), or no write; **always** runs/R/js4/workers.json with each write's result or `skipped` with reason | none | runs/, notes/ | notes/notes.json and its lock (CAS), runs/R/js4/ |
+| S10 | the report | `python -m jobwatch report --run runs/R` | **full mode:** runs/R/summary.json and runs/R/js4/{diff,liveness,claims,checks,state_write,workers}.json; **stopped-run mode (review C1):** runs/R/summary.json and runs/R/js4/stop.json, or a summary.json whose exit is ERROR or BUDGET_EXHAUSTED; **incomplete mode (review round 2, C4):** summary.json present but neither a stop marker nor every full-mode file, for example after a crash | runs/R/js4/report.md and report.json; in stopped-run and incomplete modes, which step stopped or which files are missing, and that state_write.json `pending` means an interrupted write | none | runs/, state/, notes/ | runs/R/js4/ |
 
-Any step from S3 to S9 that stops writes `runs/R/js4/stop.json` (`step`, `reason`, `exit`) before
-exiting. So S10 always has inputs for one of its two modes.
+Any step from S3 to S9 that stops on a condition it detects writes `runs/R/js4/stop.json` (`step`,
+`reason`, `exit`) before exiting. A crash writes no marker, and S10's incomplete mode covers that
+case. So S10 always has inputs for one of its three modes.
 
 Posting text is data. It is read in S3, S6, S7 and S9. It is never executed, never inserted into an
 instruction or prompt, and never used to choose a code path. Text that looks like an instruction
@@ -72,6 +92,7 @@ with `instruction_like: true`. The flag only adds a line to the report.
 | claim | producer (named code) | stored as |
 |---|---|---|
 | live | `list_membership`: the posting is in today's S2 list of a board whose status is OK | `live: true` with source run R |
+| gone (review round 2, C9) | `liveness_lookup` for Greenhouse and Lever: a 404 at the per-posting endpoint of a board whose S2 status is OK gives `gone (404)`, and a 200 gives `live (lookup)`. `list_membership` for Ashby: absent from the fresh list of an OK board gives `gone (list membership)` (decision 45). A candidate past the caps or the budget gives `unverified (budget)` | label, with the S5 trace reference (url, http_status, sha256) or the list body's sha256 |
 | new | `diff_vs_state`: the key is absent from `seen_ids` of state version k | `new: true` with k |
 | location | `dataset_location`: the JS3 dataset field `location` (from `location.name`, `categories.location` or `location`, per CAPTURE.md) | string |
 | remote | `remote_field`: Lever `workplaceType`, Ashby `isRemote` and `workplaceType`; Greenhouse has no field, so `not_stated` | value or `not_stated` |
@@ -89,54 +110,75 @@ therefore works as follows:
 
 A test uses a SEEDED Greenhouse posting with entity-encoded content.
 
+**How S7 checks a gone claim (review round 2, C9).**
+- `gone (404)` and `live (lookup)`: the matching fetch line must exist in runs/R/js4/trace.jsonl
+  with the same url and http_status, and the board's S2 status must be OK.
+- `gone (list membership)`: the board's raw list body must still match manifest.json, and the
+  posting id must not occur as an `id` in that parsed body.
+
+**The recount (changed by review round 2, C2).** `recount.ok` is true only when all three of these
+hold:
+- (1) The sends in runs/R/trace.jsonl equal summary.json `requests_used`.
+- (2) The sends in runs/R/js4/trace.jsonl equal liveness.json `lookups_sent`.
+- (3) (1) + (2) ≤ max_requests.
+
+summary.json counts only S2's sends (jobwatch/loop.py:378).
+
 ## 2. Dependencies
 
-Machine-readable graph. `scripts/plan_check.py` parses this block. Each `cond` is the
-stranger-testable condition for that edge (section 3 explains each one). Each step's
-`requests` and `seconds` are formulas over the budgets, not hand-typed totals (changed by review
-C4 and C5).
+Machine-readable graph. `scripts/plan_check.py` parses this block. Reads and writes are per file
+(review round 2, C8); a path ending in `/` stands for every file in that folder. `preconditions`
+are files that exist before the run. Each `cond` is the stranger-testable condition for that
+edge. Each step's `requests` and `seconds` are formulas over the budgets (review C4, C5).
+plan_check loads the budgets from config/budgets.json and config/js4_budgets.json and fails if
+the copy below disagrees with them (review round 2, C6).
 
 ```json plan-graph
 {
+  "preconditions": ["config/boards.json", "config/budgets.json", "config/js4_budgets.json", "state/seen.json", "notes/notes.json", "examples/persona_resume.json", "schema/resume.schema.json"],
   "steps": {
-    "S1": {"reads": ["config", "state", "examples", "schema"], "writes": ["runs/R"], "hosts": [], "requests": "0", "seconds": "0"},
-    "S2": {"reads": ["config", "state", "runs/R"], "writes": ["runs/R"], "hosts": ["boards-api.greenhouse.io", "api.lever.co", "api.eu.lever.co", "api.ashbyhq.com"], "requests": "boards_in_config * (1 + max_retries_per_action)", "seconds": "boards_in_config * (request_timeout_seconds + retry_backoff_seconds + request_timeout_seconds)", "on_exceed": "BUDGET_EXHAUSTED (exit 4): the loop checks max_requests and max_seconds before every request (jobwatch/loop.py:142-147)"},
-    "S3": {"reads": ["runs/R"], "writes": ["data"], "hosts": [], "requests": "0", "seconds": "0"},
-    "S4": {"reads": ["data", "runs/R", "state"], "writes": ["runs/R/js4"], "hosts": [], "requests": "0", "seconds": "0"},
-    "S5": {"reads": ["runs/R", "config"], "writes": ["runs/R/js4"], "hosts": ["boards-api.greenhouse.io", "api.lever.co", "api.eu.lever.co"], "requests": "max_liveness_lookups * (1 + liveness_retries)", "seconds": "max_liveness_lookups * (request_timeout_seconds + min_seconds_between_same_host)", "on_exceed": "remaining candidates stay live = unverified (budget); S5 stops at max_seconds minus S2's elapsed time"},
-    "S6": {"reads": ["data", "runs/R"], "writes": ["runs/R/js4"], "hosts": [], "requests": "0", "seconds": "0"},
-    "S7": {"reads": ["runs/R"], "writes": ["runs/R/js4"], "hosts": [], "requests": "0", "seconds": "0"},
-    "S8": {"reads": ["runs/R", "state"], "writes": ["state/seen.json", "runs/R/js4"], "hosts": [], "requests": "0", "seconds": "0"},
-    "S9": {"reads": ["runs/R", "notes"], "writes": ["notes", "runs/R/js4"], "hosts": [], "requests": "0", "seconds": "0"},
-    "S10": {"reads": ["runs/R", "state", "notes"], "writes": ["runs/R/js4"], "hosts": [], "requests": "0", "seconds": "0"}
+    "S1": {"reads": ["config/boards.json", "config/budgets.json", "state/seen.json", "examples/persona_resume.json", "schema/resume.schema.json"], "writes": ["runs/R/state_before.json", "runs/R/trace.jsonl"], "hosts": [], "requests": "0", "seconds": "0"},
+    "S2": {"reads": ["config/boards.json", "config/budgets.json", "runs/R/state_before.json"], "writes": ["runs/R/raw/", "runs/R/manifest.json", "runs/R/summary.json", "runs/R/trace.jsonl", "runs/R/trace.md"], "hosts": ["boards-api.greenhouse.io", "api.lever.co", "api.eu.lever.co", "api.ashbyhq.com"], "requests": "boards_in_config * (1 + max_retries_per_action)", "seconds": "boards_in_config * (request_timeout_seconds + retry_backoff_seconds + request_timeout_seconds)", "on_exceed": "BUDGET_EXHAUSTED (exit 4): the loop checks max_requests and max_seconds before every request (jobwatch/loop.py:142-147)"},
+    "S3": {"reads": ["runs/R/summary.json", "runs/R/manifest.json", "runs/R/raw/"], "writes": ["data/postings-R.jsonl", "data/postings-R.meta.json"], "hosts": [], "requests": "0", "seconds": "0"},
+    "S4": {"reads": ["data/postings-R.jsonl", "runs/R/state_before.json", "runs/R/summary.json", "state/seen.json"], "writes": ["runs/R/js4/diff.json"], "hosts": [], "requests": "0", "seconds": "0"},
+    "S5": {"reads": ["runs/R/js4/diff.json", "runs/R/summary.json", "runs/R/trace.jsonl", "config/budgets.json", "config/js4_budgets.json"], "writes": ["runs/R/js4/liveness.json", "runs/R/js4/trace.jsonl"], "hosts": ["boards-api.greenhouse.io", "api.lever.co", "api.eu.lever.co"], "requests": "(max_liveness_lookups_greenhouse + max_liveness_lookups_lever) * (1 + liveness_retries)", "seconds": "(max_liveness_lookups_greenhouse + max_liveness_lookups_lever) * (request_timeout_seconds + min_seconds_between_same_host)", "on_exceed": "S5 sends nothing once S2 elapsed plus S5 elapsed leaves <= request_timeout_seconds of max_seconds (network time, decision 40); remaining candidates stay unverified (budget)"},
+    "S6": {"reads": ["data/postings-R.jsonl", "runs/R/js4/diff.json", "runs/R/js4/liveness.json"], "writes": ["runs/R/js4/claims.jsonl"], "hosts": [], "requests": "0", "seconds": "0"},
+    "S7": {"reads": ["runs/R/js4/claims.jsonl", "runs/R/js4/liveness.json", "runs/R/raw/", "runs/R/manifest.json", "runs/R/trace.jsonl", "runs/R/js4/trace.jsonl", "runs/R/summary.json", "runs/R/state_before.json", "config/budgets.json"], "writes": ["runs/R/js4/checks.json", "runs/R/js4/trace.jsonl"], "hosts": [], "requests": "0", "seconds": "0"},
+    "S8": {"reads": ["runs/R/js4/checks.json", "runs/R/js4/diff.json", "runs/R/js4/claims.jsonl", "runs/R/state_before.json", "state/seen.json"], "writes": ["runs/R/js4/state_write.json", "state/seen.json", "state/seen.json.lock"], "hosts": [], "requests": "0", "seconds": "0"},
+    "S9": {"reads": ["runs/R/js4/claims.jsonl", "runs/R/js4/checks.json", "runs/R/js4/state_write.json", "notes/notes.json"], "writes": ["runs/R/js4/workers.json", "notes/notes.json", "notes/notes.json.lock"], "hosts": [], "requests": "0", "seconds": "0"},
+    "S10": {"reads": ["runs/R/summary.json", "runs/R/js4/diff.json", "runs/R/js4/liveness.json", "runs/R/js4/claims.jsonl", "runs/R/js4/checks.json", "runs/R/js4/state_write.json", "runs/R/js4/workers.json", "runs/R/trace.jsonl", "runs/R/js4/trace.jsonl", "state/seen.json", "notes/notes.json"], "writes": ["runs/R/js4/report.md", "runs/R/js4/report.json"], "hosts": [], "requests": "0", "seconds": "0"}
   },
   "edges": [
     {"from": "S1", "to": "S2", "hands": "runs/R/state_before.json", "cond": "runs/R/state_before.json exists, jq -e '.version | type == \"number\"' passes on it, and its sha256 equals the sha256 on the trace line that read state/seen.json"},
     {"from": "S2", "to": "S3", "hands": "runs/R/summary.json", "cond": "jq -e '.exit == \"FINISHED\" or .exit == \"INCOMPLETE\"' runs/R/summary.json, and every manifest file's sha256 matches the raw body on disk; otherwise S10 runs in stopped-run mode"},
+    {"from": "S2", "to": "S4", "hands": "runs/R/summary.json board status", "cond": "every board key in runs/R/js4/diff.json unknown has status other than OK in runs/R/summary.json, and every board with status OK contributes no unknown entry"},
     {"from": "S3", "to": "S4", "hands": "data/postings-R.jsonl", "cond": "wc -l data/postings-R.jsonl equals the sum of summary.json boards[].count over status OK"},
     {"from": "S1", "to": "S4", "hands": "state version k", "cond": "jq .version runs/R/state_before.json equals jq .version state/seen.json (nothing wrote state since S1)"},
-    {"from": "S2", "to": "S5", "hands": "requests_used and board status", "cond": "input: jq .requests_used runs/R/summary.json is an integer <= max_requests; output: jq .lookups_sent runs/R/js4/liveness.json <= max_requests - requests_used and <= max_liveness_lookups, and every candidate not looked up has live = unverified (budget)"},
+    {"from": "S2", "to": "S5", "hands": "requests_used, board status, S2 elapsed", "cond": "input: jq .requests_used runs/R/summary.json is an integer <= max_requests; output: jq .lookups_sent runs/R/js4/liveness.json <= max_requests - requests_used, lookups_sent_greenhouse <= max_liveness_lookups_greenhouse, lookups_sent_lever <= max_liveness_lookups_lever, and every candidate not looked up has live = unverified (budget)"},
     {"from": "S4", "to": "S5", "hands": "runs/R/js4/diff.json", "cond": "every gone_candidates entry belongs to a board whose S2 status is OK; entries of failed boards are in unknown, not gone_candidates"},
     {"from": "S3", "to": "S6", "hands": "data/postings-R.jsonl", "cond": "same file and sha256 as the S3 to S4 edge"},
     {"from": "S4", "to": "S6", "hands": "runs/R/js4/diff.json", "cond": "jq -e '.state_version == K' runs/R/js4/diff.json, with K from runs/R/state_before.json"},
-    {"from": "S5", "to": "S6", "hands": "runs/R/js4/liveness.json", "cond": "every lookup in liveness.json has a matching fetch line in runs/R/js4/trace.jsonl (url, http_status, sha256)"},
-    {"from": "S6", "to": "S7", "hands": "runs/R/js4/claims.jsonl", "cond": "every claim line has producer set; every quote claim names field and raw_file, and raw_file's sha256 equals manifest.json"},
+    {"from": "S5", "to": "S6", "hands": "runs/R/js4/liveness.json", "cond": "liveness.json exists; every lookup in it has a matching fetch line in runs/R/js4/trace.jsonl (url, http_status, sha256); the number of results equals the number of gone_candidates in diff.json"},
+    {"from": "S6", "to": "S7", "hands": "runs/R/js4/claims.jsonl", "cond": "every claim line has producer set; every quote claim names field and raw_file, and raw_file's sha256 equals manifest.json; one gone claim per gone_candidates entry"},
     {"from": "S2", "to": "S7", "hands": "runs/R/trace.jsonl and raw bodies", "cond": "shasum -a 256 runs/R/raw/* matches manifest.json files[].sha256"},
     {"from": "S7", "to": "S8", "hands": "runs/R/js4/checks.json", "cond": "jq -e '.recount.ok == true' runs/R/js4/checks.json, else S8 writes state_write.json result not_attempted; facts with check fail are written as check_status fail, never as true"},
-    {"from": "S1", "to": "S8", "hands": "expected version k", "cond": "--expect-version equals jq .version runs/R/state_before.json; state/seen.json version must still be k or the write is rejected (exit 6, result rejected_stale)"},
-    {"from": "S4", "to": "S8", "hands": "runs/R/js4/diff.json", "cond": "seen_ids are added only for boards with S2 status OK"},
+    {"from": "S1", "to": "S8", "hands": "expected version k", "cond": "--expect-version equals jq .version runs/R/state_before.json; under the lock, state/seen.json version must still be k or the write is rejected (exit 6, result rejected_stale)"},
+    {"from": "S4", "to": "S8", "hands": "runs/R/js4/diff.json", "cond": "seen_ids are added only for boards with S2 status OK; no id is removed"},
     {"from": "S7", "to": "S9", "hands": "runs/R/js4/checks.json", "cond": "jq -e '.recount.ok == true' runs/R/js4/checks.json; workers note only claims whose check status is recorded; posting text in a note sits under a quoted field, never under an instruction field"},
     {"from": "S8", "to": "S9", "hands": "runs/R/js4/state_write.json", "cond": "jq -e '.result == \"accepted\"' runs/R/js4/state_write.json; otherwise workers.json records skipped with the state_write result and notes/notes.json is unchanged (sha256 before = after)"},
-    {"from": "S8", "to": "S10", "hands": "runs/R/js4/state_write.json", "cond": "jq -e '.result == \"accepted\" or .result == \"rejected_stale\" or .result == \"not_attempted\"' runs/R/js4/state_write.json"},
+    {"from": "S4", "to": "S10", "hands": "runs/R/js4/diff.json", "cond": "report.json new and gone counts are recomputed from diff.json and claims.jsonl, not copied"},
+    {"from": "S5", "to": "S10", "hands": "runs/R/js4/liveness.json", "cond": "report.json lookups and unverified counts equal those in liveness.json"},
+    {"from": "S6", "to": "S10", "hands": "runs/R/js4/claims.jsonl", "cond": "wc -l runs/R/js4/claims.jsonl equals report.json claims_total"},
+    {"from": "S8", "to": "S10", "hands": "runs/R/js4/state_write.json", "cond": "jq -e '.result == \"accepted\" or .result == \"rejected_stale\" or .result == \"not_attempted\" or .result == \"pending\"' runs/R/js4/state_write.json; pending is reported as an interrupted write"},
     {"from": "S9", "to": "S10", "hands": "runs/R/js4/workers.json", "cond": "jq .version notes/notes.json equals the initial version in workers.json plus the number of accepted writes in workers.json"},
     {"from": "S7", "to": "S10", "hands": "runs/R/js4/checks.json", "cond": "shasum -a 256 runs/R/js4/checks.json equals the checks_sha256 on S7's last line in runs/R/js4/trace.jsonl; any request count is recounted from both runs/R/trace.jsonl and runs/R/js4/trace.jsonl"}
   ],
   "permissions": {
     "hosts_allowed": ["boards-api.greenhouse.io", "api.lever.co", "api.eu.lever.co", "api.ashbyhq.com"],
     "read_dirs": ["config", "examples", "schema", "fixtures", "state", "runs", "data", "notes"],
-    "write_dirs": ["runs/R", "runs/R/js4", "data", "notes", "state/seen.json"]
+    "write_dirs": ["runs/R", "data", "notes/notes.json", "notes/notes.json.lock", "state/seen.json", "state/seen.json.lock"]
   },
-  "budgets": {"max_requests": 20, "max_seconds": 120, "request_timeout_seconds": 10, "retry_backoff_seconds": 2, "min_seconds_between_same_host": 1, "max_retries_per_action": 1, "max_boards": 6, "boards_in_config": 6, "max_liveness_lookups": 6, "liveness_retries": 0}
+  "budgets": {"max_requests": 20, "max_seconds": 120, "request_timeout_seconds": 10, "retry_backoff_seconds": 2, "min_seconds_between_same_host": 1, "max_retries_per_action": 1, "max_boards": 6, "boards_in_config": 6, "max_liveness_lookups": 6, "max_liveness_lookups_greenhouse": 3, "max_liveness_lookups_lever": 3, "liveness_retries": 0}
 }
 ```
 
@@ -144,10 +186,11 @@ Text drawing (arrows are the edges above):
 
 ```
 S1 ──> S2 ──> S3 ──> S4 ──> S5 ──> S6 ──> S7 ──> S8 ──> S9 ──> S10
- │      │      └─────────────────> S6       │      │            ^  ^
- │      ├────────────> S5                   │      └────────────┘  │ (S8 -> S10)
- │      └──────────────────────────> S7     ├──> S9                │ (S7 -> S9)
- ├────────────────────> S4                  └──────────────────────┘ (S7 -> S10)
+ │      │      └─────────────────> S6       │      │            ^
+ │      ├───────────> S4                    │      └──> S10     │
+ │      ├────────────> S5                   ├──> S9             │
+ │      └──────────────────────────> S7     └──> S10            │
+ ├────────────────────> S4      S4, S5, S6 ─────────────────────┘ (each -> S10)
  └──────────────────────────────────────────────> S8
 ```
 
@@ -156,14 +199,19 @@ edges and prints the order, or the cycle if one exists.
 
 **Executability check, separate from acyclicity.** The same script checks each step in the
 topological order for four things:
-- (a) Inputs: every edge into the step comes from an earlier step, and every step but S1 has an
-  incoming edge. Its reads are covered by `read_dirs`.
+- (a) Inputs, per file:
+  - Every file the step reads is either a precondition or written by an ancestor step (reachable
+    backwards through the edges).
+  - Every edge into the step comes from an earlier step.
+  - Every step but S1 has an incoming edge.
+  - Its reads are covered by `read_dirs`.
 - (b) Permissions: its writes are covered by `write_dirs` and its hosts by `hosts_allowed`.
-- (c) Budget: it evaluates each step's `requests` and `seconds` formulas against `budgets`. It
-  prints the running worst case against `max_requests` and `max_seconds`. A step whose worst case
-  exceeds the budget must declare `on_exceed` naming a stop path in section 4; it is then reported
-  as "covered by stop path", never as "within budget". Worst cases:
-  - Requests: S2 = 6 × (1 + 1) = 12 and S5 = 6 × (1 + 0) = 6, total 18 ≤ 20, within budget.
+- (c) Budget: it evaluates each step's `requests` and `seconds` formulas against the budgets loaded
+  from config/budgets.json and config/js4_budgets.json, after checking that they equal the copy
+  above. It prints the running worst case against `max_requests` and `max_seconds`. A step whose
+  worst case exceeds the budget must declare `on_exceed` naming a stop path in section 4; it is
+  then reported as "covered by stop path", never as "within budget". Worst cases:
+  - Requests: S2 = 6 × (1 + 1) = 12 and S5 = (3 + 3) × (1 + 0) = 6, total 18 ≤ 20, within budget.
   - Seconds: S2 = 6 × (10 + 2 + 10) = 132 > 120, covered by BUDGET_EXHAUSTED.
   - The day-1 loop took under 5 seconds (runs/20261125T200226Z/trace.jsonl, first line
     2026-11-25T20:02:26.321866Z, last line 2026-11-25T20:02:31.065922Z).
@@ -178,33 +226,37 @@ committed run folder. What happens when a condition fails:
 
 | edge | if the condition fails |
 |---|---|
-| S1→S2 | The loop stops with ERROR (state absent, corrupt, or without an integer version). Nothing is fetched. S10 runs in stopped-run mode. |
+| S1→S2 | The loop stops with ERROR (state absent, corrupt, or without an integer version) and writes summary.json with exit ERROR. Nothing is fetched. S10 runs in stopped-run mode. |
 | S2→S3 | Exit ERROR or BUDGET_EXHAUSTED: S3 to S9 do not run. S10 runs in stopped-run mode from summary.json. A sha mismatch writes stop.json and is never re-fetched in the same run. |
+| S2→S4 | A failed board's postings would be treated as present or gone: S4 refuses and writes stop.json. |
 | S3→S4 | The dataset is wrong: stop.json. The report names the board whose count differs. |
 | S1→S4 | Someone wrote state after S1: stop.json before the diff. The run is reported as stale, and a new run must re-read state. |
-| S2→S5 | Not enough requests or seconds left: S5 performs only the lookups that fit. The rest stay `live: unverified (budget)`, and liveness.json lists them. |
+| S2→S5 | Not enough requests or seconds left, or a per-system cap reached: S5 performs only the lookups that fit. The rest stay `unverified (budget)`, and liveness.json lists them. |
 | S4→S5 | A posting of a failed board would be wrongly called gone: S4 refuses to write diff.json and writes stop.json. |
 | S3→S6, S4→S6, S5→S6 | Missing or mismatched input: S6 refuses, writes stop.json, and writes no claims. |
 | S6→S7 | A claim without a producer, or a raw file whose sha differs: S7 marks that claim `fail` (`no_provenance`). |
 | S2→S7 | Raw body changed after the fetch: stop.json. The trace recount cannot be trusted. |
 | S7→S8 | Recount mismatch: state_write.json `not_attempted` with the differing number (the trace says N, the summary says M). No state write. |
 | S1→S8 | Stale version: state_write.json `rejected_stale` with expected and found versions, exit 6, and a trace line. state/seen.json is unchanged (sha256 before = after). The run does not retry the same write. |
-| S4→S8 | Seen ids of a failed board would be overwritten: S8 refuses with `not_attempted`. |
+| S4→S8 | Seen ids of a failed board would be overwritten, or an id removed: S8 refuses with `not_attempted`. |
 | S7→S9, S8→S9 | Recount failed, or state not accepted: workers.json `skipped` with the reason. No note is written. A note that would carry posting text outside the quoted field is refused. |
-| S8→S10, S9→S10, S7→S10 | The report refuses to write and prints both values (expected, found). |
+| S4, S5, S6, S7, S8, S9→S10 | The report refuses to write and prints both values (expected, found). |
 
 ## 4. Stop conditions and refusal paths
 
 | condition | where | what the agent does | what it reports | exit |
 |---|---|---|---|---|
-| budget exhausted (`max_requests`, `max_seconds`) | S2, S5 | stops requesting at once. S2: unvisited boards are UNVISITED and S3 to S9 do not run. S5: remaining candidates stay `unverified (budget)`; S5 stops at `max_seconds` minus S2's elapsed time (first and last ts of runs/R/trace.jsonl) | `budget_exhausted` in summary.json or liveness.json; the report lists unchecked postings | 4 (JS2 BUDGET_EXHAUSTED) for S2; 0 for S5, with the count of unverified candidates |
+| budget exhausted (`max_requests`, `max_seconds`) | S2, S5 | stops requesting at once. S2: unvisited boards are UNVISITED and S3 to S9 do not run. S5: sends nothing once S2 elapsed plus S5 elapsed (from the trace timestamps) leaves ≤ request_timeout_seconds of max_seconds; a negative remainder counts as zero. max_seconds covers network time only, not the time between steps (decision 40) | `budget_exhausted` in summary.json or liveness.json; the report lists unchecked postings | 4 (JS2 BUDGET_EXHAUSTED) for S2; 0 for S5, with the count of unverified candidates |
+| per-system lookup cap reached (3 Greenhouse, 3 Lever) | S5 | stops looking up that system's candidates; the rest stay `unverified (budget)` | liveness.json per-system counts | 0 |
 | failed board (HTTP error, wrong shape, HTML 200) | S2 | records FAILED with the reason. Its postings are `unknown`, never "0 new" and never gone. Its seen_ids are not changed | the board and the reason; `stripe-js2-nonexistent` (404) is the deliberate case | 3 (INCOMPLETE) |
-| 404 at a per-posting lookup | S5 | counts as gone only for a board whose S2 status is OK. A Greenhouse 404 body for a missing job is byte-identical to the one for a missing board (CAPTURE.md) | liveness.json result `gone (404)` with the board status | 0 |
-| state without an integer version | S1 | refuses before any request | ERROR, needs_deepak | 1 |
+| 404 at a per-posting lookup | S5 | counts as `gone (404)` only for a board whose S2 status is OK. A Greenhouse 404 body for a missing job is byte-identical to the one for a missing board (CAPTURE.md) | liveness.json result `gone (404)` with the board status | 0 |
+| state without an integer version, or notes/notes.json absent | S1 / S9 | S1 refuses before any request; S9 writes stop.json `notes not initialized` | ERROR, needs_deepak | 1 |
 | stale write (state version moved since S1) | S4, S8 | rejects the write, merges nothing, appends a trace line `state_write rejected_stale expected=k found=k'` | state_write.json with expected and found versions and both sha256 values | 6 |
+| lock held by another writer for more than 5 s | S8, S9 | refuses; never removes another writer's lock | ERROR, needs_deepak | 1 |
+| crash mid-step (no stop marker) | any | nothing more is written by that step | S10 incomplete mode lists the missing files; state_write.json `pending` means an interrupted state write | as the crash |
 | failed check | S7 | records `fail` with the check name. The claim is not remembered as true. The same check on the same input is never re-run in the same run; a new attempt needs new input (a new run id) | checks.json and the report list each failed claim | 0 for the step; the report counts failures |
 | injection-like text in a posting | S3, S6, S9 | stores the text as quoted data with `instruction_like: true`. No branch depends on it except adding the flag to the report. Never acted on | the report lists the flagged postings | 0 |
-| notes stale write (another worker wrote first) | S9 | rejects the write (CAS). The losing worker re-reads notes at the new version and writes its own entry once more as a new write, logged as a second attempt. Never a silent merge | workers.json lists both attempts with versions | 0 if the second attempt is accepted; 6 if it is stale again |
+| notes stale write (another worker wrote first) | S9 | rejects the write (CAS under the lock). The losing worker re-reads notes at the new version and writes its own entry once more as a new write, logged as a second attempt. Never a silent merge | workers.json lists both attempts with versions | 0 if the second attempt is accepted; 6 if it is stale again |
 | corrupt or unreadable state, policy denial, unexpected error | any | stops. Writes stop.json (S3 to S9). No further writes | `needs_deepak: true` | 1 (ERROR) |
 | repeat of an identical failed request (defined, review C7) | S2, S5 | `tools.py` refuses a resend of the same GET once it would exceed `max_retries` (S2: 1; S5: 0), or when the previous result was not transient: anything other than a timeout, connection error, 5xx or non-JSON 200 (jobwatch/tools.py:96-110, 162). The refusal raises RepeatRefused and nothing is sent | trace line `REPEAT` | as for the step |
 
@@ -212,17 +264,22 @@ committed run folder. What happens when a condition fails:
 - `config/budgets.json` (Deepak, decision B-1, 2026-11-10, carried from JS2 and JS3 byte-identical
   at e339ff6): max_boards 6, max_requests 20, max_seconds 120, request_timeout_seconds 10,
   min_seconds_between_same_host 1, max_retries_per_action 1, retry_backoff_seconds 2.
-- `config/js4_budgets.json` (Deepak, decision 15, 2026-12-06): max_liveness_lookups 6 (3
-  Greenhouse, 3 Lever). Ashby liveness is by list membership, 0 requests. Liveness requests count
-  against the same max_requests 20 as the loop.
-- S5 sends each lookup once (liveness_retries 0, review C5). That is within
-  max_retries_per_action 1, so it is not a budget change.
+- `config/js4_budgets.json` (Deepak, 2026-12-06):
+  - decision 15: max_liveness_lookups 6, as max_liveness_lookups_greenhouse 3 and
+    max_liveness_lookups_lever 3.
+  - decision 21: liveness_retries 0, so S5 sends each lookup once. That is within
+    max_retries_per_action 1, so it is not a change to B-1.
+  - decision 40: max_seconds covers network time only.
+  - decision 45: an Ashby absence is labeled `gone (list membership)`. Ashby liveness costs 0
+    requests.
+  - Liveness requests count against the same max_requests 20 as the loop.
 - A run's requests are S2 plus S5, every send counted, retries included. The worst case is
-  12 + 6 = 18 ≤ 20. A run's seconds are S2 plus S5 against max_seconds 120. The worst case exceeds
-  that and is covered by the BUDGET_EXHAUSTED stop path (section 2, check c).
+  12 + 6 = 18 ≤ 20. A run's network seconds are S2 plus S5 against max_seconds 120. The worst case
+  exceeds that and is covered by the stop paths in section 4.
 - Only Deepak changes a budget, by a dated decision recorded in the budget file
   (`decided_by`, `decided_on`, `decision_ref`). Claude Code never edits either file without that
-  decision. A test checks that both files carry the three fields.
+  decision. plan_check fails if PLAN.md's copy of the budgets differs from the files. A test
+  checks that both files carry the three fields.
 
 ## 6. Review
 
@@ -260,8 +317,37 @@ drafted by Claude Code:
 - "A condition only counts if some file state makes it false; C8's 'or lower the lookups' could never be false, so it tested nothing." (chosen from options drafted by Claude Code)
 - "I planned the happy path carefully, but the reviewer showed that almost every stop path ended at a step that could not run." (chosen from options drafted by Claude Code)
 
-**Round 2.** Deepak chose to run it (decision 30) because round 1 changed steps and edges. It is
-the last round: anything found later goes to section 8.
+**Round 2** (the last round, decision 30).
+- Reviewer: the same setup as round 1. A fresh `claude -p` session (Claude Code 2.1.337, model
+  claude-opus-5-5 per `modelUsage`), from an empty folder, with no tools and no MCP servers.
+- Time: 2026-12-06, 18:20:46Z to 18:22:31Z.
+- Input: only the Step 1 text and PLAN.md as of 6d0e0d3.
+- Files: prompt in `evidence/plan-review/round2/prompt.txt`; raw response in
+  `evidence/plan-review/round2/response.json`, with its text in
+  `evidence/plan-review/round2/response.txt`.
+- Verification excerpts and command output: `evidence/plan-review/round2/verification/`.
+
+| # | criticism (short) | severity (reviewer) | Deepak's verification | decision | change |
+|---|---|---|---|---|---|
+| R2-C1 | init refuses when the JS3 state file exists, so nothing reaches version 1 | blocks the run | "Rejected: no state/ (Recommended)": state/ does not exist in JS4 (`ls state/`, `git ls-files state`: 0) | rejected | none |
+| R2-C2 | summary.json counts only S2's sends, so a recount over both traces fails whenever S5 sends | wrong result | "Verified by reading loop.py:378 (Recommended)" | accepted | recount = three equalities (section 1) |
+| R2-C3 | notes/notes.json has no init | blocks the run | "Verified by running ls notes/ (Recommended)" | accepted | `notes init` precondition; S9 refuses when the file is absent |
+| R2-C4 | (1) S1 refusal leaves no input for S10; (2) a crash leaves no stop.json; (3) S8 crash after the swap | blocks the report | "Partly: (1) rejected, (2)(3) ok (Recommended)": (1) the loop writes summary.json via `_finish` (loop.py:233-242, 267-272) | partly accepted | S10 incomplete mode; state_write.json `pending` before the swap |
+| R2-C5 | read-check-write without a lock loses an update; a temp file is outside write_dirs | wrong result | "Partly: race ok, permission no (Recommended)": tools.write_file checks the target, and atomic_write's temp file is internal (evidence.py:28-38) | partly accepted | O_EXCL lock held across read, check and rename; lock paths in write_dirs; two-writer test |
+| R2-C6 | liveness_retries lives only in PLAN.md; plan_check reads its own copy | wrong result | "Verified by reading js4_budgets (Recommended)" | accepted | liveness_retries and per-system caps in config/js4_budgets.json; plan_check loads the config files and compares |
+| R2-C7 | "max_seconds minus S2 elapsed" can be negative, and wall time is unbounded | unclear | "Verified; network time (Recommended)" | accepted | max_seconds covers network time (S2 + S5 from traces); a negative remainder is zero |
+| R2-C8 | folder-level reads hide missing producers; S2→S4 and S4/S5/S6→S10 edges missing; S5 may write no trace | unclear | "Verified by running plan_check (Recommended)": exit 0 with no S2→S4 edge (C8_run.txt) | accepted | per-file reads and writes, ancestor-producer check, new edges, S5 always writes both files |
+| R2-C9 | liveness results feed no claim, check or memory write | wrong result | "Verified by reading PLAN.md (Recommended)" | accepted | `gone` claim from `liveness_lookup` or `list_membership`, checked in S7, recorded by S8 |
+| R2-C10 | edge allows 6 lookups of one system while the decision says 3 + 3; Ashby evidence standard differs | unclear | "Verified by reading PLAN.md (Recommended)"; Ashby label "gone (list membership) (Recommended)" | accepted | per-system caps tested on the S2→S5 edge; Ashby label `gone (list membership)` |
+
+Deepak's sentences on round 2 were collected with AskUserQuestion. Each is chosen from options
+drafted by Claude Code:
+- "I accept a criticism when its scenario can happen in my files; R2-C1 assumed a state file JS4 never had, so I rejected it after checking." (chosen from options drafted by Claude Code)
+- "Putting a version number in the file is not enough; if the check and the write are not one step, two workers can both pass the check and one update is lost." (chosen from options drafted by Claude Code)
+- "If the source says a posting is gone but memory still says live, the next run trusts the old fact; the gone result has to be written into memory with where it came from." (chosen from options drafted by Claude Code)
+- "A plan is mostly about what happens when a step fails or runs out of budget; the happy path took one paragraph, the stop paths took most of the review." (chosen from options drafted by Claude Code)
+
+No third round: anything found from here on goes to section 8.
 
 ## 7. The counterexample that changed the plan
 Deepak named C3 (decision 29, chosen from options drafted by Claude Code).

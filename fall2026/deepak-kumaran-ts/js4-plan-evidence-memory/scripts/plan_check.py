@@ -5,8 +5,9 @@ Usage (from the js4-plan-evidence-memory folder):
 
 Reads the fenced block that starts with ```json plan-graph. Prints the topological order (or the
 cycle), then checks each step in that order:
-  (a) inputs: every edge into the step comes from a step earlier in the order, every step but the
-      first has at least one incoming edge, and the step's reads are covered by read_dirs;
+  (a) inputs: every file the step reads is a precondition or is written by an ancestor step
+      (reachable backwards through the edges); every edge into the step comes from a step earlier
+      in the order; every step but the first has an incoming edge; reads covered by read_dirs;
   (b) permissions: writes covered by write_dirs, hosts covered by hosts_allowed;
   (c) budget: each step's "requests" and "seconds" formulas (names from "budgets", + - * and
       parentheses only) are evaluated; the running worst case is compared with max_requests and
@@ -16,8 +17,12 @@ cycle), then checks each step in that order:
   (d) boards: boards_in_config <= max_boards.
 Exit 0 when acyclic and executable, 1 otherwise. Stdlib only.
 
+The budgets are loaded from config/budgets.json and config/js4_budgets.json (boards_in_config
+from config/boards.json); the script fails if PLAN.md's "budgets" copy differs from them.
+
 Review round 1 (C4, C5) changed this script: version 1 priced steps from hand-typed totals and
-ignored time.
+ignored time. Review round 2 (C6, C8) added per-file inputs, ancestor producers, preconditions and
+the config-file budgets.
 """
 import ast
 import json
@@ -76,14 +81,43 @@ def topo(steps, edges):
 
 
 def covered(path, allowed):
-    parts = path.split("/")
-    return any(parts[: len(a.split("/"))] == a.split("/") for a in allowed)
+    parts = path.rstrip("/").split("/")
+    return any(parts[: len(a.rstrip("/").split("/"))] == a.rstrip("/").split("/") for a in allowed)
+
+
+def config_budgets(root="."):
+    """The budgets the code will read: config/budgets.json + config/js4_budgets.json + board count."""
+    out = {}
+    for name in ("config/budgets.json", "config/js4_budgets.json"):
+        with open(f"{root}/{name}", encoding="utf-8") as f:
+            out.update({k: v for k, v in json.load(f).items() if type(v) is int})
+    with open(f"{root}/config/boards.json", encoding="utf-8") as f:
+        out["boards_in_config"] = len(json.load(f)["boards"])
+    return out
+
+
+def ancestors(step, edges):
+    seen, todo = set(), [step]
+    while todo:
+        cur = todo.pop()
+        for e in edges:
+            if e["to"] == cur and e["from"] not in seen:
+                seen.add(e["from"])
+                todo.append(e["from"])
+    return seen
 
 
 def main(path):
     g = load(path)
     steps, edges, perm, bud = g["steps"], g["edges"], g["permissions"], g["budgets"]
+    pre = g.get("preconditions", [])
     problems = []
+    cfg = config_budgets()
+    for k, v in bud.items():
+        if cfg.get(k) != v:
+            problems.append(f"budget {k}: PLAN.md says {v}, config files say {cfg.get(k)}")
+    if not problems:
+        print(f"budgets: PLAN.md copy equals config/budgets.json + config/js4_budgets.json ({len(bud)} values)")
     for e in edges:
         for end in ("from", "to"):
             if e[end] not in steps:
@@ -111,6 +145,13 @@ def main(path):
         for e in incoming[s]:
             if pos[e["from"]] >= pos[s]:
                 notes.append(f"input from {e['from']} is not earlier")
+        anc = ancestors(s, edges)
+        for r in st["reads"]:
+            if r in pre:
+                continue
+            producers = [a for a in anc if any(covered(r, [w]) for w in steps[a]["writes"])]
+            if not producers:
+                notes.append(f"reads {r}, which no ancestor step writes and is not a precondition")
         notes += [f"read {r} not in read_dirs" for r in st["reads"] if not covered(r, perm["read_dirs"])]
         notes += [f"write {w} not in write_dirs" for w in st["writes"] if not covered(w, perm["write_dirs"])]
         notes += [f"host {h} not allowed" for h in st["hosts"] if h not in perm["hosts_allowed"]]
