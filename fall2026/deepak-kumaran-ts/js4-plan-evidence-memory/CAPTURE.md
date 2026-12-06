@@ -5,7 +5,7 @@ JS4 Phase 0e. Facts only, from the files in `evidence/manual-capture/20261206T17
 one GET, 2 s apart, `--proto '=https' --max-redirs 0 --max-time 10`, on allow-listed hosts only,
 with User-Agent `jobwatch/2 (INFO 7375 coursework; read-only)`. Scripts: `capture.sh` (requests
 01 to 05) and `capture_part2.sh` (06 and 07). Request log: `curl_log.tsv`. Hashes: `SHA256SUMS`.
-Field survey: `field_survey.py`, with its output in `field_survey.txt`.
+Field survey: `field_survey.py`, with its output in `evidence/manual-capture/20261206T174236Z/field_survey.txt`.
 
 The "expectation" column is what Claude Code guessed before each request. Two guesses were wrong.
 Ids 5416444 and 5168e8fd… were picked from the day-1 run (`runs/20261125T200226Z`) as
@@ -46,7 +46,7 @@ for ids that a list comparison already shows gone. Those ids are present in
 | pay | no pay field in the response as requested; free text in `content` only (no dollar amount in 01 or 02) | no structured field (`salaryRange` absent in 03, 04 and all 305 day-1 palantir postings); free text in `additionalPlain`, e.g. 03: "The estimated salary range for this position is estimated to be $93,000 - $160,000/year." | `compensation.compensationTierSummary` (non-null for 10 of 30, e.g. '$240K – $320K • Offers Equity'), `compensation.summaryComponents[]` (`compensationType`, `minValue`, `maxValue`, `currencyCode`, `interval`), `compensation.scrapeableCompensationSalarySummary`, `compensation.compensationTiers`; `shouldDisplayCompensationOnJobPostings` true for 12 of 30. These keys appear only with `includeCompensation=true`. |
 | work-authorization text | none in 01 or 02 (`content` free text only) | none matched in 03 or 04 (free text fields only) | no dedicated field; free text in `descriptionPlain` / `descriptionHtml` |
 
-## Keyword matching is noisy (from `field_survey.txt`)
+## Keyword matching is noisy (from `evidence/manual-capture/20261206T174236Z/field_survey.txt`)
 The regexes are deliberately naive. Pay: `\$\s?[0-9][0-9,]{2,}`. Work authorization:
 `visa|sponsor\w*|authori[sz]ed to work|work authori[sz]\w*`.
 - Ashby linear (05): 6 work-authorization regex matches in 4 jobs. All 6 are about marketing or
