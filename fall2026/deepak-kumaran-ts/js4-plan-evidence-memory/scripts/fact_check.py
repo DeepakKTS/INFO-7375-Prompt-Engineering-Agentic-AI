@@ -27,8 +27,8 @@ def path_in_head(p):
     if "<" in p or "*" in p:
         return True  # a pattern, not a path
     for cand in (p, p.split(":")[0]):
-        if git("cat-file", "-e", f"HEAD:./{cand}").returncode == 0:
-            return True
+        if git("cat-file", "-e", f"HEAD:./{cand}").returncode == 0 or git("cat-file", "-e", f"HEAD:{cand}").returncode == 0:
+            return True  # relative to this folder, or relative to the repo root
     return False
 
 
