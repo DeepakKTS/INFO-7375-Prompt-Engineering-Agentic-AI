@@ -285,6 +285,7 @@ in `evidence/plan-review/round1/verification/C3_read.txt`. `validate_state` acce
 
 **Commits.** Before: 7ea728f (the draft the reviewer saw). After: the commit that applies round 1,
 named in the line below once it exists.
+After: 640116d ("js4: PLAN.md review round 1: prompt, raw response, Deepak's verifications, fixes C1-C10 applied").
 
 ## 8. Reopened decisions log
 (any later finding that reopened a decision: date, finding, what changed, why, commit)
