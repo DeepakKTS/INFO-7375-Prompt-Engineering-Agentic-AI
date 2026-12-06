@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Pre-submit check for JS3, written by Claude Code (claude-opus-5-5), 2026-11-25, replacing the JS2
-# script imported from b2ac533 (its checks named JS2 files). Run from inside js3-filter-tool-score/
-# in a git clone with history:
+# Pre-submit check for JS4, written by Claude Code (claude-opus-5-5), 2026-12-06. It replaces the
+# JS3 script imported from 25da6f5, whose checks named JS3 files. Run it from inside
+# js4-plan-evidence-memory/ in a git clone with history (the zip has no .git, so it cannot run there):
 #   bash scripts/presubmit_check.sh
-# Exits non-zero if any check fails. Reads committed content (git show HEAD:...) where it matters.
+# Exits non-zero if any check fails, and prints READY when all pass.
 set -uo pipefail
 
 PY="${PYTHON:-.venv/bin/python}"
@@ -12,81 +12,90 @@ fail=0
 bad()  { echo "FAIL  $*"; fail=1; }
 good() { echo "ok    $*"; }
 MARK='TODO''(Deepak)'   # built in two parts so this file does not contain the marker
-FINAL_AUDIT='audit/snapshots/audit-v1''@''65c9863.csv'   # final audit verdicts; "@" split so check 8 does not match this file
 
-git rev-parse --is-inside-work-tree >/dev/null 2>&1 || { echo "FAIL  not inside a git repo"; exit 1; }
+git rev-parse --is-inside-work-tree >/dev/null 2>&1 || { echo "FAIL  not inside a git repo (presubmit needs a git clone)"; exit 1; }
 PREFIX="$(git rev-parse --show-prefix)"; PREFIX="${PREFIX%/}"
 [ -n "$PREFIX" ] || { echo "FAIL  run this from the assignment folder, not the repo root"; exit 1; }
 TRACKED="$(git ls-files .)"
-# Raw or near-raw posting text and fetched pages: employers' own text, scanned for credentials only.
-RAW='^(runs/[^/]+/raw/.*|evidence/manual-capture/[^/]+/[^/]+\.body|evidence/manual/[^/]+\.raw|evidence/mcp/spec-fetch/[^/]+/[^/]+\.body|data/postings-[^/]+\.jsonl|data/texts/.*|shortlist/judge/.*|experiments/E3/.*)$'
+# Posting text and fetched bodies (employers' own words): scanned for credentials only, not for emails.
+RAW='^(runs/[^/]+/raw/.*|runs/[^/]+/js4/(claims\.jsonl|checks\.json|recount_.*\.json)|evidence/manual-capture/[^/]+/[^/]+\.body|evidence/manual/[^/]+\.raw|data/postings-[^/]+\.jsonl|state/seen\.json|evidence/memory/seen-v[0-9]+\.json|notes/notes\.json)$'
+first_commit() { git log --diff-filter=A --format='%H %ct' --reverse -- "$@" | head -1; }
 
 # 1. Required files
-for f in README.md FILTER.md AUDIT.md SHORTLIST.md MCP_EVAL.md SCORE.md SOURCES.md SIGNOFF.md FRICTIONAL.md \
-         requirements.txt config/boards.json config/budgets.json audit/audit-v1.csv "$FINAL_AUDIT" shortlist/claims.csv \
-         labels/heldout.csv jobwatch/filter.py jobwatch/mcp_server.py scripts/mcp_client.py; do
+for f in README.md PLAN.md CAPTURE.md EVIDENCE.md MEMORY.md WORKERS.md SOURCES.md SIGNOFF.md FRICTIONAL.md \
+         requirements.txt config/boards.json config/budgets.json config/js4_budgets.json state/seen.json \
+         notes/notes.json evidence/memory/seen-v1.json evidence/memory/seen-v2.json jobwatch/js4cas.py \
+         jobwatch/js4steps.py jobwatch/js4cli.py scripts/plan_check.py tests/js4/test_js4_injection.py; do
   echo "$TRACKED" | grep -qx "$f" && good "tracked: $f" || bad "missing or untracked: $f"
 done
 
-# 2. The FILTER.md commit with no Deepak markers precedes the first commit of a .py file in this folder
-filter_commit=""
-for c in $(git log --reverse --format=%H -- FILTER.md); do
-  t="$(git show "$c:./FILTER.md" 2>/dev/null)"
-  if [ -n "$t" ] && ! printf '%s' "$t" | grep -q -F "$MARK"; then filter_commit="$c"; break; fi
+# 2. PLAN.md reviewed and committed before the first JS4 agent run (the first commit adding state/seen.json)
+plan="$(git log --format='%H %ct' --grep='^js4: PLAN.md reviewed, before the first run' -- PLAN.md | tail -1)"
+state="$(first_commit state/seen.json)"
+if [ -z "$plan" ] || [ -z "$state" ]; then bad "no 'js4: PLAN.md reviewed, before the first run' commit, or no state/seen.json commit"
+elif git merge-base --is-ancestor "${plan%% *}" "${state%% *}" && [ "${plan%% *}" != "${state%% *}" ]; then
+  good "PLAN.md reviewed commit ${plan:0:7} precedes the first run commit ${state:0:7}"
+else bad "the reviewed PLAN.md commit does not precede the first run"; fi
+first_new_run="$(git log --diff-filter=A --format='%H' --reverse -- 'runs/2026120*' | head -1)"
+if [ -n "$first_new_run" ] && git merge-base --is-ancestor "${plan%% *}" "$first_new_run"; then good "the day-2 run was committed after the plan"
+else bad "no day-2 run, or it does not come after the plan"; fi
+
+# 3. The review is saved, and the plan is acyclic and executable
+for r in round1 round2; do
+  for f in prompt.txt response.json response.txt; do
+    echo "$TRACKED" | grep -qx "evidence/plan-review/$r/$f" && good "review saved: $r/$f" || bad "review missing: $r/$f"
+  done
 done
-py_commit="$(git log --reverse --format=%H -- '*.py' | head -1)"
-if [ -z "$filter_commit" ] || [ -z "$py_commit" ]; then bad "no marker-free FILTER.md commit, or no .py commit"
-elif [ "$filter_commit" != "$py_commit" ] && git merge-base --is-ancestor "$filter_commit" "$py_commit"; then
-  good "FILTER.md (${filter_commit:0:7}) committed before the first .py (${py_commit:0:7})"
-else bad "the first .py commit does not come after the marker-free FILTER.md commit"; fi
+if python3 scripts/plan_check.py PLAN.md >/tmp/js4_plan_check.txt 2>&1; then good "plan_check: $(tail -1 /tmp/js4_plan_check.txt)"
+else bad "plan_check failed: $(tail -1 /tmp/js4_plan_check.txt)"; fi
 
-# 3. The sealed held-out draw precedes the first commit of the filter code
-draw="$(git log --reverse --format=%H -- labels/heldout.csv | head -1)"
-fcode="$(git log --reverse --format=%H -- jobwatch/filter.py | head -1)"
-if [ -n "$draw" ] && [ -n "$fcode" ] && [ "$draw" != "$fcode" ] && git merge-base --is-ancestor "$draw" "$fcode"; then
-  good "held-out draw (${draw:0:7}) committed before the first filter code (${fcode:0:7})"
-else bad "held-out draw does not precede the first commit of jobwatch/filter.py"; fi
+# 4. At least three checks ran on real data, and one caught a planted error
+"$PY" - <<'EOF' && good "checks: >= 3 check types ran on a live run; a SEEDED planted summary failed the recount" || bad "check evidence missing"
+import glob, json, sys
+live = [p for p in glob.glob("runs/*/js4/checks.json") if json.load(open(p.replace("js4/checks.json", "summary.json")))["label"] == "live"]
+kinds = set()
+for p in live:
+    kinds |= {r["check"] for r in json.load(open(p))["results"]}
+planted = [p for p in glob.glob("runs/*/js4/recount_SEEDED_*.json") if json.load(open(p))["recount"]["ok"] is False]
+sys.exit(0 if len(kinds) >= 3 and planted and glob.glob("fixtures/seeded/SEEDED_summary_planted_wrong.json") else 1)
+EOF
 
-# 4. At least 30 random rejects with a verdict, in the final audit verdicts: the committed snapshot of the
-#    third pass (65c9863). audit/audit-v1.csv at HEAD holds an unused fourth pass (f0568bc, 4 of 45).
-n="$(git show "HEAD:./$FINAL_AUDIT" 2>/dev/null | "$PY" -c '
-import csv, sys
-rows = csv.DictReader(l for l in sys.stdin if not l.startswith("# "))
-print(sum(1 for r in rows if r["group"] == "random_reject" and r["verdict"].strip() in ("relevant", "not_relevant")))')"
-[ "${n:-0}" -ge 30 ] && good "$n random rejects have a verdict ($FINAL_AUDIT)" || bad "only ${n:-0} random rejects have a verdict in $FINAL_AUDIT"
+# 5. Memory: versions, the stale-write rejection, the two-day diff, fresh is not true
+"$PY" - <<'EOF' && good "memory: v1 and v2 snapshots, state >= v2, stale write rejected, two-day diff, fresh-is-not-true" || bad "memory evidence missing or wrong"
+import glob, json, sys
+v = lambda p: json.load(open(p))["version"]
+ok = v("evidence/memory/seen-v1.json") == 1 and v("evidence/memory/seen-v2.json") == 2 and v("state/seen.json") >= 2
+ok &= any(json.load(open(p))["result"] == "rejected_stale" for p in glob.glob("runs/*/js4/state_write_stale_demo.json"))
+ok &= "rejected_stale" in open("evidence/memory/stale_write_demo.txt").read()
+ok &= bool(glob.glob("runs/*/js4/diff.json")) and "Two-day diff" in open("evidence/memory/two_day_diff.txt").read()
+txt = open("evidence/memory/fresh_is_not_true.txt").read()
+ok &= "disagreeing: 0" in txt and "cases: 0;" not in txt
+sys.exit(0 if ok else 1)
+EOF
 
-# 5. Every claim labeled, in the committed claims sheet
-read -r total done_ <<<"$(git show HEAD:./shortlist/claims.csv 2>/dev/null | "$PY" -c '
-import csv, sys
-rows = list(csv.DictReader(l for l in sys.stdin if not l.startswith("# ")))
-print(len(rows), sum(1 for r in rows if r["label"].strip() in ("supported", "contradicted", "insufficient")))')"
-[ "${total:-0}" -gt 0 ] && [ "${total}" = "${done_}" ] && good "all $total claims labeled" || bad "${done_:-0} of ${total:-0} claims labeled"
-
-# 6. Transcripts for both servers
-a="$(echo "$TRACKED" | grep -c -E '^evidence/mcp/transcripts/[^/]+\.jsonl$')"
-b="$(echo "$TRACKED" | grep -c -E '^evidence/mcp/other-server/[^/]+-transcript\.jsonl$')"
-[ "$a" -ge 1 ] && [ "$b" -ge 1 ] && good "transcripts: our server $a, other server $b" || bad "transcripts missing (our server $a, other server $b)"
+# 6. The premortem was committed before the failure was triggered
+pm="$(first_commit evidence/workers/premortem.md)"; wk="$(first_commit 'runs/*/js4/workers.json')"
+if [ -n "$pm" ] && [ -n "$wk" ] && git merge-base --is-ancestor "${pm%% *}" "${wk%% *}" && [ "${pm%% *}" != "${wk%% *}" ]; then
+  good "premortem ${pm:0:7} committed before the triggered failure ${wk:0:7}"
+else bad "premortem not committed before workers.json"; fi
+grep -q "rejected_stale" evidence/workers/race_triggered.txt && good "the triggered race shows a rejected stale write" || bad "race evidence missing"
 
 # 7. No Deepak markers in delivered files (CLAUDE.md states the rule, so it is excluded)
-hits="$(echo "$TRACKED" | grep -v -x 'CLAUDE.md' | grep -v -E "$RAW" | xargs grep -n -I -F "$MARK" 2>/dev/null)"
-[ -z "$hits" ] && good "no $MARK markers" || { bad "$MARK markers remain ($(echo "$hits" | wc -l | tr -d ' ')):"; echo "$hits" | cut -c1-140 | head -60; }
+hits="$(echo "$TRACKED" | grep -v -x 'CLAUDE.md' | xargs grep -n -I -F "$MARK" 2>/dev/null)"
+[ -z "$hits" ] && good "no $MARK markers" || { bad "$MARK markers remain:"; echo "$hits" | head -20; }
 
 # 8. Exact allow-list email check over non-raw files (each entry file:match; "@" split so this file never matches)
 ALLOW=(
   "tests/js2/checks.py:boards-api.greenhouse.io""@""evil.com"   # JS2 check_B03, a URL with userinfo
-  "FILTER.md:audit-v1""@""65c9863.csv"                          # a snapshot file name, not an email
-  "AUDIT.md:audit-v1""@""65c9863.csv"
-  "README.md:audit-v1""@""65c9863.csv"
-  "SCORE.md:audit-v1""@""65c9863.csv"
 )
 hits="$(echo "$TRACKED" | grep -v -E "$RAW" | xargs grep -H -n -o -I -E '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' 2>/dev/null \
   | grep -v -i '@example\.com' | ALLOW_LIST="$(printf '%s\n' "${ALLOW[@]}")" awk -F: \
-    'BEGIN { n = split(ENVIRON["ALLOW_LIST"], a, "\n"); for (i = 1; i <= n; i++) ok[a[i]] = 1 } !(($1 ":" $3) in ok)')"
+    'BEGIN{n=split(ENVIRON["ALLOW_LIST"],a,"\n"); for(i=1;i<=n;i++) ok[a[i]]=1} { if (!(($1 ":" $3) in ok)) print }')"
 [ -z "$hits" ] && good "every email-like string outside raw files is @example.com or allow-listed" || { bad "emails to check:"; echo "$hits" | head -20; }
 
 # 9. No caches or credentials tracked
-hits="$(echo "$TRACKED" | grep -E '(^|/)(\.env[^/]*|\.venv|venv|__pycache__|\.pytest_cache|\.mypy_cache|\.ruff_cache|private|node_modules)(/|$)|\.key$|\.zip$|\.pyc$|\.egg-info(/|$)')"
-[ -z "$hits" ] && good "no caches, credentials, private files or zips tracked" || { bad "should not be tracked:"; echo "$hits"; }
+hits="$(echo "$TRACKED" | grep -E '(^|/)(\.env[^/]*|\.venv|venv|__pycache__|\.pytest_cache|\.mypy_cache|\.ruff_cache|private|node_modules)(/|$)|\.key$|\.zip$|\.pyc$|\.lock$|\.egg-info(/|$)')"
+[ -z "$hits" ] && good "no caches, credentials, private files, lock files or zips tracked" || { bad "should not be tracked:"; echo "$hits"; }
 hits="$(echo "$TRACKED" | xargs grep -n -I -E 'sk-ant-[A-Za-z0-9_-]{10,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----' 2>/dev/null)"
 [ -z "$hits" ] && good "no credential patterns" || { bad "possible credentials:"; echo "$hits" | head -20; }
 
@@ -95,8 +104,8 @@ st="$(git status --porcelain -- .)"
 [ -z "$st" ] && good "working tree clean" || { bad "uncommitted changes:"; echo "$st" | head -20; }
 
 # 11. Full test suite
-if "$PY" -m pytest -q -p no:cacheprovider >/tmp/js3_presubmit_pytest.txt 2>&1; then good "pytest: $(tail -1 /tmp/js3_presubmit_pytest.txt)"
-else bad "pytest failed: $(tail -1 /tmp/js3_presubmit_pytest.txt)"; fi
+if "$PY" -m pytest -q -p no:cacheprovider >/tmp/js4_presubmit_pytest.txt 2>&1; then good "pytest: $(tail -1 /tmp/js4_presubmit_pytest.txt)"
+else bad "pytest failed: $(tail -1 /tmp/js4_presubmit_pytest.txt)"; fi
 
-[ "$fail" -eq 0 ] && echo "PRESUBMIT: PASS" || echo "PRESUBMIT: FAIL"
+[ "$fail" -eq 0 ] && echo "PRESUBMIT: READY" || echo "PRESUBMIT: NOT READY"
 exit "$fail"
