@@ -37,3 +37,11 @@ Commits: a108abb (state v1), 826dbe2 (day-2 run 20261206T190004Z), dbd63d2 (two-
 - **What happened that I did not expect:** "The sponsorship check passed 'Visa, Mastercard' and 'BIN sponsorship models' because 'visa' was one of its context words, so a check I trusted let card-network text through." (chosen from options drafted by Claude Code; evidence/checks/real_check_outputs.txt)
 - **What I accepted, changed or rejected from Claude:** "I predicted the lost update before it was triggered, chose to record the Visa false passes instead of tightening the check after the fact, and corrected my own answer that all four checks were independent to only the liveness lookup and the trace recount." (chosen from options drafted by Claude Code)
 - **What I understand now or still do not:** "Memory is only as true as its last check: six postings my memory called live were gone, and 86 more are probably gone but I could not afford to ask." (chosen from options drafted by Claude Code; evidence/memory/fresh_is_not_true.txt)
+
+### Phase 4: the documents and the sign-off (2026-12-06 14:29 EST, entry written the same session)
+Commits: 9958efb (MEMORY.md, WORKERS.md, EVIDENCE.md outputs), e3321e6 (SIGNOFF.md), and the README.md and presubmit commit. Collected by AskUserQuestion. All four answers are options I picked, so each is marked "chosen from options drafted by Claude Code".
+
+- **What I tried or expected:** "I expected the documents to be a write-up of what already ran, with nothing left to decide." (chosen from options drafted by Claude Code)
+- **What happened that I did not expect:** "Writing 'Checked' made it plain that every JS4 test was written by Claude Code; the brief asks for my own tests, and I had none to name." (chosen from options drafted by Claude Code; SIGNOFF.md "Checked")
+- **What I accepted, changed or rejected from Claude:** "I corrected the How line to say I read the recomputation outputs, listed four real gaps under Not checked, left 'Not the whole market' out of Not claiming, and signed." (chosen from options drafted by Claude Code)
+- **What I understand now or still do not:** "My signature covers the judgments I made and the outputs I read, not code I did not write; the sign-off has to say that or it overclaims." (chosen from options drafted by Claude Code)
