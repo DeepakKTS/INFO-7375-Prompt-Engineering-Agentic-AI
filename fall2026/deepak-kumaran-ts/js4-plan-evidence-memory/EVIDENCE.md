@@ -2,8 +2,8 @@
 
 Job-Search Agent 4. Deepak Kumaran T S, INFO 7375, fall 2026. Matrix drafted by Claude Code
 (claude-opus-5-5) on 2026-12-06 from the code at bdb4ae3 (jobwatch/js4steps.py). Which checks
-count as independent of their producers is Deepak's judgment. It is recorded in WORKERS.md and
-SIGNOFF.md, not decided here.
+count as independent of their producers is Deepak's judgment, quoted in the section below. It is
+not decided by Claude Code.
 
 No model reads posting text anywhere in JS4: every producer and every check below is named code.
 The Claude judge from JS1 and JS3 is not used. The only Claude output in JS4 is the plan review
@@ -39,5 +39,68 @@ Two mutation checks ran on 2026-12-06 before bdb4ae3, each restored and checked 
 - With the version comparison in jobwatch/js4cas.py disabled, 4 tests failed.
 - With the context gate in `check_quote` disabled, 1 test failed.
 
-## Check outputs on real data
-Added in Phase 3, after the day-2 run is committed.
+## Which checks count as independent (Deepak's judgment)
+Collected by AskUserQuestion on 2026-12-06.
+- **First answer** (decision 64): all four check families.
+- **His sentence** (decision 65, chosen from options drafted by Claude Code): "A check counts as
+  independent only when it gets its evidence from somewhere the producer never looked: the live
+  source today, or the trace instead of the summary; re-reading the same document only catches
+  copying mistakes."
+- **The contradiction.** Asked again with both answers quoted, he chose (decision 67, chosen
+  from options drafted by Claude Code): "Liveness + recount only". That option read: "Matches the
+  sentence. Exact quote and raw field / membership are checks, but not independent of their
+  producers. They catch copying, mapping and keyword-context errors only."
+
+| check | counted as independent by Deepak |
+|---|---|
+| `liveness_lookup` (fresh per-posting GET or fresh list) | yes |
+| `recount` (trace and raw bodies against the summary) | yes |
+| `exact_quote` with a context gate (pay, sponsorship) | no: same posting text as the producer |
+| `raw_membership`, `raw_field_lookup`, `state_lookup`, `trace_match` | no: same document or same idea as the producer |
+
+## Check outputs on real data (run 20261206T190004Z, commit 166b96c)
+The full output is in evidence/checks/real_check_outputs.txt, made by
+`python3 scripts/check_outputs.py runs/20261206T190004Z`. It covers 7698 claim checks.
+
+| claim | check | pass | fail | not_stated |
+|---|---|---|---|---|
+| live | raw_membership | 1266 | 0 | 0 |
+| new | state_lookup | 1266 | 0 | 0 |
+| location | raw_field_lookup | 1266 | 0 | 0 |
+| remote | raw_field_lookup | 375 | 140 | 751 |
+| pay | exact_quote | 340 | 15 | 911 |
+| sponsorship | exact_quote | 5 | 35 | 1226 |
+| gone (S5 lookups) | trace_match | 6 | 0 | 86 (not looked up) |
+| gone (Ashby lists) | raw_membership | 10 | 0 | 0 |
+
+What the outputs show:
+- **Pay.** All 15 failures are dollar amounts without pay context. The first is
+  greenhouse:stripe:8029043: "Revenue suite Product Sales is tasked with attacking a $100B market
+  opportunity ...". The first passes are Ashby Linear's "the expected cash compensation range for
+  this role is $174,000—$245,000".
+- **Sponsorship.** The 35 failures are marketing and event uses ("rather than sponsored",
+  "sponsorship offers"). **Of the 5 passes, the first three by key are not work-authorization
+  statements:**
+  - "A candidate in Sydney gets a visa on a timeline they can plan around." (ashby:notion:c25bba57-...)
+  - "Familiarity with card network protocols, BIN sponsorship models, or issuing bank integrations
+    (Visa, Mastercard, or equivalent)." (greenhouse:stripe:8177513)
+  - "... critical partners, such as Visa, Mastercard, and American Express ..."
+    (greenhouse:stripe:8415849)
+
+  Bare "visa" is one of the context words, so card-network text passes. This is the gap the
+  matrix names ("a context word used in another sense would pass"), now shown on real data.
+  Deepak chose to record it and not change the check after the run (decision 66, "Record it,
+  change nothing (Recommended)", chosen from options drafted by Claude Code).
+- **Remote.** The 140 failures are disagreements between the text producer and the structured
+  field. The first three are Ashby Linear postings with `isRemote` true and `workplaceType`
+  'Remote' whose location text never says "remote".
+- **Recount.** It passed with 19 items: requests_used 6 = 6 fetch lines; per-board retries,
+  sha256 and counts; lookups 6 = 6; S2 + S5 = 12 ≤ 20.
+
+## The planted error (evidence/checks/planted_error_recount.txt)
+- `python3 scripts/plant_summary_error.py runs/20261206T190004Z fixtures/seeded/SEEDED_summary_planted_wrong.json`
+  copied the real summary and changed `requests_used` from 6 to 99. The copy is labeled SEEDED.
+- `python -m jobwatch check --run runs/20261206T190004Z --summary fixtures/seeded/SEEDED_summary_planted_wrong.json`
+  printed "recount mismatch: requests_used (runs/R/trace.jsonl fetch lines): the trace says 6,
+  the summary says 99" and exited 7.
+- The real summary recounts clean.
