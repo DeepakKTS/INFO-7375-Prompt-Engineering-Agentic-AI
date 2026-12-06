@@ -2,11 +2,14 @@
 
 Job-Search Agent 4, "The Plan, the Evidence, and the Memory". Deepak Kumaran T S, INFO 7375, fall 2026.
 
-Status: revised after review rounds 1 and 2 (section 6). Drafted by Claude Code (claude-opus-5-5)
+Status: reviewed (rounds 1 and 2, section 6) and approved. Drafted by Claude Code (claude-opus-5-5)
 on 2026-12-06 from the committed facts (CAPTURE.md, runs/20261125T200226Z, the JS3 code imported
 at e339ff6) and Deepak's Phase 0 and Phase 1 answers (boards: the same six as JS3; two workers
 split by board; liveness cap 6 per run). Round 1 reviewed the draft at 7ea728f and round 2
-reviewed 6d0e0d3. No agent run happens before this file is committed with its review.
+reviewed 6d0e0d3. Deepak approved this file as the plan before the first run on 2026-12-06
+(AskUserQuestion decision 47, option "Approve (Recommended)", chosen from options drafted by
+Claude Code). It is committed as "js4: PLAN.md reviewed, before the first run", and no agent run
+precedes that commit. Later findings go only to section 8.
 
 Started from: my JS3 agent (personal repo commit 25da6f5), which carries JS2's loop and policy and
 JS1's RECORD rule. Lectern and the Reallocation Engine were not used.
