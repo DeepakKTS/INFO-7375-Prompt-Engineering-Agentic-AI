@@ -32,6 +32,11 @@ def path_in_head(p):
     return False
 
 
+def test_file_exists(name):
+    """A test module name (test_x) is a fact when tests/**/test_x.py is committed."""
+    return bool(git("ls-files", f"*{name}.py").stdout.strip())
+
+
 def is_commit(h):
     return git("cat-file", "-e", f"{h}^{{commit}}").returncode == 0
 
@@ -61,11 +66,12 @@ def main(files):
                                              and not path_in_head(m)):
                     planned += 1  # a planned output (PLAN.md), reported, not checked
                     continue
-                if not (path_in_head(m) or in_other_committed_file(m, md)):
+                here = md.rsplit("/", 1)[0] + "/" + m if "/" in md else m
+                if not (path_in_head(m) or path_in_head(here) or in_other_committed_file(m, md)):
                     bad += 1
                     print(f"{md}:{n}: path not found: {m}")
             for t in TEST.findall(line):
-                if not in_other_committed_file(t, md):
+                if not (in_other_committed_file(t, md) or test_file_exists(t)):
                     bad += 1
                     print(f"{md}:{n}: test name not found: {t}")
             for num in NUM.findall(line):
