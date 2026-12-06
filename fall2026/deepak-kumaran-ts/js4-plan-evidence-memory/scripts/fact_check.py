@@ -8,7 +8,7 @@ import sys
 
 HEX = re.compile(r"\b[0-9a-f]{7,64}\b")
 NUM = re.compile(r"(?<![\w.$/:-])\d[\d,]*\d(?:\.\d+)?(?![\w/])")  # not after ':' (file:line refs)
-PLACEHOLDER = re.compile(r"(^|/)(R|k|n)(/|$)|-R\.|^notes/")  # planned paths: run id R, versions k/n, the JS4 notes folder
+PLACEHOLDER = re.compile(r"(^|/)(R|k|n)(/|$)|-R\.|^notes/|\.lock$")  # planned: run id R, versions k/n, notes/, lock files
 PATH = re.compile(r"(?<![\w/.-])((?:[\w.-]+/)+[\w.<>*-]*|[\w-]+\.(?:md|py|json|jsonl|sh|txt|tsv|csv|ini|body))(?![\w/])")
 TEST = re.compile(r"\btest_\w+")
 
