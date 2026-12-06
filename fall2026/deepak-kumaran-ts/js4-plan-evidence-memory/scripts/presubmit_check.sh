@@ -49,6 +49,9 @@ done
 if python3 scripts/plan_check.py PLAN.md >/tmp/js4_plan_check.txt 2>&1; then good "plan_check: $(tail -1 /tmp/js4_plan_check.txt)"
 else bad "plan_check failed: $(tail -1 /tmp/js4_plan_check.txt)"; fi
 
+if python3 scripts/edge_check.py runs/20261206T190004Z >/tmp/js4_edge_check.txt 2>&1; then good "edge_check: $(tail -1 /tmp/js4_edge_check.txt)"
+else bad "edge_check failed: $(tail -1 /tmp/js4_edge_check.txt)"; fi
+
 # 4. At least three checks ran on real data, and one caught a planted error
 "$PY" - <<'EOF' && good "checks: >= 3 check types ran on a live run; a SEEDED planted summary failed the recount" || bad "check evidence missing"
 import glob, json, sys

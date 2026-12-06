@@ -30,6 +30,7 @@ Set up and test:
 Check the plan, and re-derive the committed results offline:
 
     python3 scripts/plan_check.py PLAN.md
+    python3 scripts/edge_check.py runs/20261206T190004Z
     python3 scripts/fresh_is_not_true.py runs/20261206T190004Z
     python3 scripts/two_day_diff.py runs/20261206T190004Z
     python3 scripts/check_outputs.py runs/20261206T190004Z
@@ -89,7 +90,10 @@ now at version 2, so a new day commits with `--expect-version 2`. Replace R with
      on a second attempt. The notes ended at version 2 with 50 entries, and no update was lost
      (55d222d, WORKERS.md).
    - A SEEDED control without compare-and-swap lost an update.
-10. **Tests.** 797 pass: the 738 from JS3 plus 59 new ones (tests/js4/ and source-scan cases for
+10. **Edge conditions.** All 23 of PLAN.md's edge conditions were evaluated on the day-2 run: 20
+    passed, and 3 that can be tested only at hand-off time passed on recorded proxies. 0 failed
+    (evidence/plan-review/edge_check_20261206T190004Z.txt; PLAN.md section 8, entries 8 to 10).
+11. **Tests.** 797 pass: the 738 from JS3 plus 59 new ones (tests/js4/ and source-scan cases for
     the new modules). All were written by Claude Code.
 
 ## Contents
@@ -104,7 +108,7 @@ now at version 2, so a new day commits with `--expect-version 2`. Replace R with
 - jobwatch/: the agent. JS4 adds js4cas.py, js4steps.py and js4cli.py, and changes loop.py,
   tools.py and cli.py.
 - tests/: tests/js4/ is new.
-- scripts/: plan_check.py, fact_check.py, presubmit_check.sh and the re-derivation scripts.
+- scripts/: plan_check.py, edge_check.py, fact_check.py, presubmit_check.sh and the re-derivation scripts.
 - config/: boards.json and budgets.json from JS3; js4_budgets.json.
 - state/seen.json (memory, version 2) and notes/notes.json (notes, version 2).
 - runs/: 20261125T200226Z (day 1, imported) and 20261206T190004Z (day 2).
