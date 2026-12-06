@@ -131,6 +131,18 @@ def test_stale_write_based_on_v1_is_rejected_after_v2_exists(td):
     assert any(x.get("outcome") == "state_write" and x.get("result") == "rejected_stale" for x in trace)
 
 
+def test_stale_write_demo_with_its_own_record_leaves_the_accepted_record(td):
+    path = td[0]
+    cwd = os.getcwd()
+    os.chdir(path)
+    try:
+        code = js4kit.cli(["memory", "commit", "--run", RUN, "--expect-version", "1", "--record", "stale_demo.json"])
+    finally:
+        os.chdir(cwd)
+    assert code == 6
+    assert load(path, f"{RUN}/js4/stale_demo.json")["result"] == "rejected_stale"
+
+
 def test_two_workers_raced_and_no_update_was_lost(td):
     path = td[0]
     w = load(path, f"{RUN}/js4/workers.json")

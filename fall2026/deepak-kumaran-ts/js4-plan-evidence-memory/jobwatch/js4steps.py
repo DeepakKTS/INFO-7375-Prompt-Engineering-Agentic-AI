@@ -590,10 +590,14 @@ def check(run_dir, *, summary_path=None):
 
 
 # --- S8: guarded state write ---------------------------------------------------------------------
-def memory_commit(run_dir, expect_version, *, on_locked=None):
+def memory_commit(run_dir, expect_version, *, on_locked=None, record="state_write.json"):
+    """S8. `record` names the result file in runs/R/js4/ (default state_write.json); a deliberate
+    stale-write demonstration uses another name so the run's real record is not overwritten."""
+    if "/" in record or not record.endswith(".json"):
+        raise ValueError("record must be a plain file name ending in .json")
     ctx = Ctx(run_dir, "S8", **STEP_POLICY["S8"], allow_rewrite=True)
     R = ctx.run_id
-    sw = f"{run_dir}/js4/state_write.json"
+    sw = f"{run_dir}/js4/{record}"
     ctx.write_json(sw, {"run_id": R, "result": "pending", "expected_version": expect_version})
     try:
         checks_doc = ctx.read_json(f"{run_dir}/js4/checks.json")

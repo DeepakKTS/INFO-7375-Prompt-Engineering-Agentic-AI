@@ -28,6 +28,8 @@ def build_parser():
     mc = msub.add_parser("commit", help="S8: the guarded (compare-and-swap) state write")
     mc.add_argument("--run", required=True)
     mc.add_argument("--expect-version", type=int, required=True)
+    mc.add_argument("--record", default="state_write.json",
+                    help="result file name in runs/R/js4/ (a stale-write demonstration uses its own name)")
     n = sub.add_parser("notes", help="the shared notes file")
     nsub = n.add_subparsers(dest="action", required=True)
     nsub.add_parser("init", help="write notes/notes.json version 0 (once)")
@@ -57,7 +59,7 @@ def main(argv, *, transport=None):
         if args.command == "memory" and args.action == "init":
             return s.memory_init(args.run, dataset=args.dataset)
         if args.command == "memory":
-            return s.memory_commit(args.run, args.expect_version)
+            return s.memory_commit(args.run, args.expect_version, record=args.record)
         if args.command == "notes":
             return s.notes_init()
         if args.command == "diff":
