@@ -15,3 +15,5 @@ dist/
 *.key
 .DS_Store
 *.zip
+state/*.lock
+notes/*.lock
