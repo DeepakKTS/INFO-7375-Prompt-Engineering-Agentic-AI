@@ -8,16 +8,24 @@ cycle), then checks each step in that order:
   (a) inputs: every edge into the step comes from a step earlier in the order, every step but the
       first has at least one incoming edge, and the step's reads are covered by read_dirs;
   (b) permissions: writes covered by write_dirs, hosts covered by hosts_allowed;
-  (c) budget: the running worst-case request count stays within max_requests, where the fetch
-      step's worst case is boards_in_config * (1 + max_retries_per_action);
+  (c) budget: each step's "requests" and "seconds" formulas (names from "budgets", + - * and
+      parentheses only) are evaluated; the running worst case is compared with max_requests and
+      max_seconds. A step that pushes the running total over a budget must declare "on_exceed"
+      (a stop path); it is then reported as "covered by stop path", never as "within budget".
+      Without "on_exceed" it is NOT RUNNABLE;
   (d) boards: boards_in_config <= max_boards.
 Exit 0 when acyclic and executable, 1 otherwise. Stdlib only.
+
+Review round 1 (C4, C5) changed this script: version 1 priced steps from hand-typed totals and
+ignored time.
 """
+import ast
 import json
 import re
 import sys
 
 BLOCK = re.compile(r"```json plan-graph\n(.*?)\n```", re.S)
+_OPS = {ast.Add: lambda a, b: a + b, ast.Sub: lambda a, b: a - b, ast.Mult: lambda a, b: a * b}
 
 
 def load(path):
@@ -25,6 +33,25 @@ def load(path):
     if not m:
         raise SystemExit(f"{path}: no ```json plan-graph block")
     return json.loads(m.group(1))
+
+
+def evaluate(formula, names):
+    """Integer arithmetic over budget names; anything else raises ValueError."""
+
+    def ev(node):
+        if isinstance(node, ast.Expression):
+            return ev(node.body)
+        if isinstance(node, ast.Constant) and type(node.value) is int:
+            return node.value
+        if isinstance(node, ast.Name):
+            if node.id not in names:
+                raise ValueError(f"unknown budget name {node.id!r}")
+            return names[node.id]
+        if isinstance(node, ast.BinOp) and type(node.op) in _OPS:
+            return _OPS[type(node.op)](ev(node.left), ev(node.right))
+        raise ValueError(f"unsupported expression in {formula!r}")
+
+    return ev(ast.parse(str(formula), mode="eval"))
 
 
 def topo(steps, edges):
@@ -74,8 +101,8 @@ def main(path):
 
     pos = {s: i for i, s in enumerate(order)}
     incoming = {s: [e for e in edges if e["to"] == s] for s in steps}
-    worst_fetch = bud["boards_in_config"] * (1 + bud["max_retries_per_action"])
-    used = 0
+    req_total = sec_total = 0
+    stop_covered = []
     for s in order:
         st = steps[s]
         notes = []
@@ -87,21 +114,40 @@ def main(path):
         notes += [f"read {r} not in read_dirs" for r in st["reads"] if not covered(r, perm["read_dirs"])]
         notes += [f"write {w} not in write_dirs" for w in st["writes"] if not covered(w, perm["write_dirs"])]
         notes += [f"host {h} not allowed" for h in st["hosts"] if h not in perm["hosts_allowed"]]
-        req = st["requests_max"]
-        if st["hosts"] and "api.ashbyhq.com" in st["hosts"] and req < worst_fetch:
-            notes.append(f"requests_max {req} below the fetch worst case {worst_fetch}")
-        used += req
-        if used > bud["max_requests"]:
-            notes.append(f"worst-case requests {used} > max_requests {bud['max_requests']}")
+        try:
+            req, sec = evaluate(st["requests"], bud), evaluate(st["seconds"], bud)
+        except (KeyError, ValueError, SyntaxError) as e:
+            notes.append(f"budget formula: {e}")
+            req = sec = 0
+        req_total += req
+        sec_total += sec
+        over = []
+        if req_total > bud["max_requests"]:
+            over.append(f"worst-case requests {req_total} > max_requests {bud['max_requests']}")
+        if sec_total > bud["max_seconds"]:
+            over.append(f"worst-case seconds {sec_total} > max_seconds {bud['max_seconds']}")
+        cover = ""
+        if over and req == 0 and sec == 0:
+            over = []  # this step adds nothing; an earlier step already declared how it stops
+        if over:
+            if st.get("on_exceed"):
+                cover = f"; covered by stop path: {st['on_exceed']} ({'; '.join(over)})"
+                stop_covered.append(s)
+            else:
+                notes += over
         status = "ok" if not notes else "NOT RUNNABLE: " + "; ".join(notes)
-        print(f"{s}: inputs {len(incoming[s])} edge(s), requests {req} (running {used}/{bud['max_requests']}): {status}")
+        print(f"{s}: {len(incoming[s])} input edge(s); requests {req} (running {req_total}/{bud['max_requests']}); "
+              f"seconds {sec} (running {sec_total}/{bud['max_seconds']}): {status}{cover}")
         problems += [f"{s}: {n}" for n in notes]
     if bud["boards_in_config"] > bud["max_boards"]:
         problems.append(f"boards_in_config {bud['boards_in_config']} > max_boards {bud['max_boards']}")
     if problems:
         print(f"executable: NO ({len(problems)} problem(s))")
         return 1
-    print(f"executable: yes (worst-case requests {used} <= {bud['max_requests']})")
+    within = "requests within budget" if req_total <= bud["max_requests"] else "requests covered by stop path"
+    secs = "seconds within budget" if sec_total <= bud["max_seconds"] else \
+        f"seconds covered by stop path in {', '.join(stop_covered)}"
+    print(f"executable: yes (worst case {req_total} requests: {within}; {sec_total} s: {secs})")
     return 0
 
 

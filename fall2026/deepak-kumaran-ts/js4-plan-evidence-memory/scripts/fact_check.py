@@ -7,7 +7,8 @@ import subprocess
 import sys
 
 HEX = re.compile(r"\b[0-9a-f]{7,64}\b")
-NUM = re.compile(r"(?<![\w.$/-])\d[\d,]*\d(?:\.\d+)?(?![\w/])")
+NUM = re.compile(r"(?<![\w.$/:-])\d[\d,]*\d(?:\.\d+)?(?![\w/])")  # not after ':' (file:line refs)
+PLACEHOLDER = re.compile(r"(^|/)(R|k|n)(/|$)|-R\.|^notes/")  # planned paths: run id R, versions k/n, the JS4 notes folder
 PATH = re.compile(r"(?<![\w/.-])((?:[\w.-]+/)+[\w.<>*-]*|[\w-]+\.(?:md|py|json|jsonl|sh|txt|tsv|csv|ini|body))(?![\w/])")
 TEST = re.compile(r"\btest_\w+")
 
@@ -36,7 +37,13 @@ def is_commit(h):
 
 
 def main(files):
-    bad = 0
+    bad = planned = 0
+    planned_names = set()
+    for md in files:
+        for line in open(md, encoding="utf-8"):
+            for m in PATH.findall(line):
+                if PLACEHOLDER.search(m):
+                    planned_names.add(m.rstrip("/").rsplit("/", 1)[-1])
     for md in files:
         for n, line in enumerate(open(md, encoding="utf-8"), 1):
             seen = set()
@@ -49,6 +56,10 @@ def main(files):
                     print(f"{md}:{n}: hash not found: {h}")
             for m in PATH.findall(line):
                 if m.startswith(("http", "//")) or "." not in m and "/" not in m:
+                    continue
+                if PLACEHOLDER.search(m) or (("/" not in m.rstrip("/")) and m in planned_names
+                                             and not path_in_head(m)):
+                    planned += 1  # a planned output (PLAN.md), reported, not checked
                     continue
                 if not (path_in_head(m) or in_other_committed_file(m, md)):
                     bad += 1
@@ -64,7 +75,8 @@ def main(files):
                 if not (in_other_committed_file(num, md) or in_other_committed_file(num.replace(",", ""), md)):
                     bad += 1
                     print(f"{md}:{n}: number not found: {num}")
-    print(f"fact_check: {len(files)} file(s), {bad} not found")
+    print(f"fact_check: {len(files)} file(s), {bad} not found, {planned} planned path(s) skipped "
+          f"(placeholder run id R, versions k/n, notes/, or a planned file name)")
     return 1 if bad else 0
 
 
