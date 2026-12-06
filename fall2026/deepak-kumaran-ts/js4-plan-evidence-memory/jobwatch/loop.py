@@ -24,6 +24,7 @@ FINISHED, INCOMPLETE, BUDGET_EXHAUSTED, ERROR = "FINISHED", "INCOMPLETE", "BUDGE
 EXIT_CODES = {FINISHED: 0, ERROR: 1, INCOMPLETE: 3, BUDGET_EXHAUSTED: 4}
 BUDGETS_PATH = "config/budgets.json"
 STATE_PATH = "state/seen.json"
+JS4_MARKER = "config/js4_budgets.json"  # JS4 memory mode when this file exists (PLAN.md section 8)
 RESUME_PATH = "examples/persona_resume.json"
 SCHEMA_PATH = "schema/resume.schema.json"
 BUDGET_KEYS = ("max_boards", "max_requests", "max_seconds", "request_timeout_seconds",
@@ -174,8 +175,12 @@ def decide_exit(results, budget_hit, error):
 
 class Loop:
     def __init__(self, config_path, *, root=".", transport=None, now=None, clock=time.monotonic,
-                 sleep=time.sleep, approver=None, label="live", wall_clock=None):
+                 sleep=time.sleep, approver=None, label="live", wall_clock=None, js4_memory=None):
         self.config_path = config_path
+        # JS4 (PLAN.md section 0, review C3; section 8, Deepak's decision 55): when
+        # config/js4_budgets.json exists (or js4_memory=True), the state must carry an integer
+        # "version" and the end-of-run replace is never done here; S8 (memory commit) writes state.
+        self.js4_memory = js4_memory
         self.now = now or datetime.now(timezone.utc)
         self.run_id = run_id_for(self.now)
         self.run_dir = f"runs/{self.run_id}"
@@ -232,6 +237,13 @@ class Loop:
             step_name = "read config"
             config_raw = self.tools.read_file(self.config_path)
             boards = validate_config(_json(config_raw, "config"))
+            if self.js4_memory is None:
+                step_name = "read js4 marker"
+                try:
+                    self.tools.read_file(JS4_MARKER)
+                    self.js4_memory = True
+                except FileNotFoundError:
+                    self.js4_memory = False
             step_name = "read state"
             try:
                 state_raw = self.tools.read_file(STATE_PATH)
@@ -240,6 +252,12 @@ class Loop:
             except OSError:
                 raise LoopError("corrupt state: unreadable") from None
             state_doc = validate_state(state_raw) if state_raw is not None else None
+            js4_version = (state_doc or {}).get("version")
+            if self.js4_memory and (state_doc is None or type(js4_version) is not int):
+                raise LoopError("JS4 memory: state/seen.json is absent or has no integer version "
+                                "(run python -m jobwatch memory init first)")
+            if not self.js4_memory and state_doc is not None and "version" in state_doc:
+                raise LoopError("state/seen.json is JS4 memory (it has a version); without config/js4_budgets.json the loop is in JS2 mode and will not touch it")
             if state_raw is not None:
                 self.tools.write_file(f"{self.run_dir}/state_before.json", state_raw)
             step_name = "read resume"
@@ -356,7 +374,7 @@ class Loop:
         code = EXIT_CODES[status]
         # GATE.md section 1: state changes only on FINISHED or INCOMPLETE. The replace runs below,
         # only after the run record is written, so a failed record write leaves state untouched.
-        state_updated = status in (FINISHED, INCOMPLETE)
+        state_updated = status in (FINISHED, INCOMPLETE) and not self.js4_memory
         failed = [r["key"] for r in self.results if r["status"] != "OK"]
         if error is not None:
             cause = f"{error['error']} (step: {error['step']})"
@@ -381,6 +399,9 @@ class Loop:
             "state_before_sha256": hashlib.sha256(state_raw).hexdigest() if state_raw is not None else None,
             "state_updated": state_updated,
         }
+        if self.js4_memory:
+            summary["state_write"] = "deferred to S8 (python -m jobwatch memory commit), JS4 memory"
+            summary["state_version_read"] = (state_doc or {}).get("version")
         try:
             self.note("exit", exit=status, exit_code=code)
             self.tools.write_file(f"{self.run_dir}/manifest.json",

@@ -151,7 +151,12 @@ def _dispatch(args, opener, client, now):
 def main(argv=None, *, opener=None, anthropic_client=None, now=None, clock=None, sleep=None, approver=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     from jobwatch.js3cli import JS3_COMMANDS
+    from jobwatch.js4cli import JS4_COMMANDS
 
+    if argv and argv[0] in JS4_COMMANDS:
+        from jobwatch import js4cli
+
+        return js4cli.main(argv, transport=opener)
     if argv and argv[0] in JS3_COMMANDS:
         from jobwatch import js3cli
 

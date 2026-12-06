@@ -9,10 +9,13 @@ Each calls Policy.check() first. A denial is recorded as an event and raised. fe
 returns the raw response (status, headers, bytes); providers check the content-type and parse.
 The repeat rule (GATE.md section 3) is enforced here, so a wrong retry in the loop is refused.
 """
+import contextlib
+import fcntl
 import hashlib
 import json
 import os
 import socket
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
@@ -36,6 +39,10 @@ class ApprovalDenied(Exception):
     def __init__(self, decision):
         super().__init__(f"approval denied: {decision.kind} {decision.target}: {decision.reason}")
         self.decision = decision
+
+
+class LockTimeout(Exception):
+    """JS4: another writer held the compare-and-swap lock longer than the wait limit."""
 
 
 class RepeatRefused(Exception):
@@ -262,6 +269,43 @@ class Tools:
             self.policy.consume_state_commit()
         self._event("write_file", args, decision, "written", bytes=len(data),
                     sha256=hashlib.sha256(data).hexdigest())
+
+    # --- JS4: the compare-and-swap lock (PLAN.md section 0; section 8, reopened R2-C5) --------
+    @contextlib.contextmanager
+    def locked(self, path, timeout=5.0, poll=0.05):
+        """Hold an exclusive fcntl.flock on `path` (a persistent lock file, never deleted).
+
+        The lock path must pass Policy.check("write"). Waits at most `timeout` seconds, then raises
+        LockTimeout; the OS releases the lock when the holder closes it or its process dies.
+        """
+        path = str(path)
+        args = {"path": path}
+        decision = self.policy.check("write", path)
+        if not decision.allowed:
+            self._event("lock", args, decision, "denied")
+            raise PolicyDenied(decision)
+        real = policy_mod.resolve(path, self.policy.root)
+        os.makedirs(os.path.dirname(real), exist_ok=True)
+        f = open(real, "ab")
+        try:
+            deadline = time.monotonic() + timeout
+            while True:
+                try:
+                    fcntl.flock(f.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except BlockingIOError:
+                    if time.monotonic() >= deadline:
+                        self._event("lock", args, decision, "timeout")
+                        raise LockTimeout(path) from None
+                    time.sleep(poll)
+            self._event("lock", args, decision, "acquired")
+            try:
+                yield
+            finally:
+                fcntl.flock(f.fileno(), fcntl.LOCK_UN)
+                self._event("lock", args, decision, "released")
+        finally:
+            f.close()
 
     def _is_state_file(self, path):
         return policy_mod.resolve(path, self.policy.root) == policy_mod.resolve(policy_mod.STATE_FILE, self.policy.root)
