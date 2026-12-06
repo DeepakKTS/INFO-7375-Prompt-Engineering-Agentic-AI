@@ -1,0 +1,72 @@
+"""Fact check: every hash, number, path and test name in the given .md files must exist in a
+committed file (at HEAD) other than the .md file itself, or (paths) exist in HEAD, or (hashes) be
+a commit. Run from the js4-plan-evidence-memory folder:  python3 fact_check.py FILE.md ...
+Exit 0 when every token is found, 1 otherwise. Prints each missing token with its line."""
+import re
+import subprocess
+import sys
+
+HEX = re.compile(r"\b[0-9a-f]{7,64}\b")
+NUM = re.compile(r"(?<![\w.$/-])\d[\d,]*\d(?:\.\d+)?(?![\w/])")
+PATH = re.compile(r"(?<![\w/.-])((?:[\w.-]+/)+[\w.<>*-]*|[\w-]+\.(?:md|py|json|jsonl|sh|txt|tsv|csv|ini|body))(?![\w/])")
+TEST = re.compile(r"\btest_\w+")
+
+
+def git(*args):
+    return subprocess.run(["git", *args], capture_output=True, text=True)
+
+
+def in_other_committed_file(token, me):
+    r = git("grep", "-F", "-q", "-e", token, "HEAD", "--", ".", f":!{me}")
+    return r.returncode == 0
+
+
+def path_in_head(p):
+    p = p.rstrip("/").rstrip(".")
+    if "<" in p or "*" in p:
+        return True  # a pattern, not a path
+    for cand in (p, p.split(":")[0]):
+        if git("cat-file", "-e", f"HEAD:./{cand}").returncode == 0:
+            return True
+    return False
+
+
+def is_commit(h):
+    return git("cat-file", "-e", f"{h}^{{commit}}").returncode == 0
+
+
+def main(files):
+    bad = 0
+    for md in files:
+        for n, line in enumerate(open(md, encoding="utf-8"), 1):
+            seen = set()
+            for h in HEX.findall(line):
+                if h.isdigit() or h in seen:
+                    continue
+                seen.add(h)
+                if not (is_commit(h) or in_other_committed_file(h, md)):
+                    bad += 1
+                    print(f"{md}:{n}: hash not found: {h}")
+            for m in PATH.findall(line):
+                if m.startswith(("http", "//")) or "." not in m and "/" not in m:
+                    continue
+                if not (path_in_head(m) or in_other_committed_file(m, md)):
+                    bad += 1
+                    print(f"{md}:{n}: path not found: {m}")
+            for t in TEST.findall(line):
+                if not in_other_committed_file(t, md):
+                    bad += 1
+                    print(f"{md}:{n}: test name not found: {t}")
+            for num in NUM.findall(line):
+                if num in seen:
+                    continue
+                seen.add(num)
+                if not (in_other_committed_file(num, md) or in_other_committed_file(num.replace(",", ""), md)):
+                    bad += 1
+                    print(f"{md}:{n}: number not found: {num}")
+    print(f"fact_check: {len(files)} file(s), {bad} not found")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
