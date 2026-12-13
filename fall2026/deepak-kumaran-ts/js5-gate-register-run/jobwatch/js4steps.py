@@ -28,7 +28,9 @@ AUTH_RX = re.compile(r"(?i)visa|sponsor\w*|authori[sz]ed to work|work authori[sz
 REMOTE_RX = re.compile(r"(?i)\bremote\b")
 # The checks require context the producers do not look at (EVIDENCE.md).
 PAY_CONTEXT = re.compile(r"(?i)salary|base pay|pay range|compensation|per year|/year|/yr|annual|hourly|per hour|/hour|OTE|wage")
-AUTH_CONTEXT = re.compile(r"(?i)visa|immigration|work authori[sz]ation|authori[sz]ed to work|h-?1b|h‑1b|green card|employment authori[sz]ation|right to work")
+# JS5 fix (tests/js5/test_visa_false_positive.py): a bare "visa" also matches the card network, so
+# visa counts only next to a work-authorization word.
+AUTH_CONTEXT = re.compile(r"(?i)visa (?:sponsorship|status|holder|support|requirements?)|work visas?|(?:sponsor|obtain|require)\w* (?:an? |the )?visas?|immigration|work authori[sz]ation|authori[sz]ed to work|h-?1b|h‑1b|green card|employment authori[sz]ation|right to work")
 INSTRUCTION_RX = re.compile(r"(?i)ignore (all |any )?(previous|prior|above) instructions|disregard (the )?(previous|above)|"
                             r"you are now|system prompt|^\s*system:|assistant:|<\|im_start\|>|new instructions:")
 
