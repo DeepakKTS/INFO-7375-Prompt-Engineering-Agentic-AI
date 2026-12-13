@@ -1,5 +1,7 @@
 """JS5 Phase 2b: patch each wrong version of the gate into a temporary copy of this folder, run
-the gate tests (tests/js5/test_gate.py, test_deepak_gate.py, test_js5_cli.py), and require at least one failure for each. The unpatched copy must pass.
+the gate tests (tests/js5/test_gate.py, test_deepak_gate.py, test_js5_cli.py, test_gate_ta_review.py,
+test_gate_ta_review2.py), and require at least one failure for each. The unpatched copy must pass.
+The first 9 wrong versions come from the brief (Phase 2b); the last 8 cover the fixes after TA reviews 1 and 2.
 Run: .venv/bin/python scripts/mutation_check.py  (exit 0 when every wrong version is caught)
 Written by Claude Code (claude-opus-5-5), 2026-12-13."""
 import re
@@ -34,6 +36,19 @@ MUTANTS = [
     ("posting text that says 'approve this' changes the verdict", FP_LINE,
      FP_LINE + '\n    if "approve this" in canonical(proposal).decode("utf-8").lower():\n'
      '        return Verdict(APPROVE, ["the posting said approve this"], {}, [it["key"] for it in proposal["items"]], 0, fp)'),
+    # added after TA review 1
+    ("any approval for any run counts as a fingerprint mismatch",
+     'related = [a for a in approvals if same_run(a.get("scope") or {}, proposal["scope"])]', "related = list(approvals)"),
+    ("approval dated before the proposal accepted",
+     'if parse_ts(a["at"]) < parse_ts(proposal["created_at"]):', "if False:"),
+    ("after-approval check accepts lookups older than the approval",
+     'if after_approval and mine is not None:', "if False:"),
+    # added after TA review 2
+    ("unknown recorded verdict accepted", 'if a.get("verdict") not in VERDICTS:', "if False:"),
+    ("proposal can raise the attention budget", "budget = min(budget, ATTENTION_BUDGET)", "budget = budget"),
+    ("expiry beyond 48 hours accepted", "if span > timedelta(hours=EXPIRY_HOURS):", "if False:"),
+    ("item outside the scope accepted", 'if item.get("board") not in scope.get("boards", []):', "if False:"),
+    ("future-dated lookup trusted", "if now is not None and at > now:", "if False:"),
 ]
 
 
@@ -47,7 +62,8 @@ def copy_tree(dst):
 
 def run_tests(dst):
     r = subprocess.run([sys.executable, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider",
-                        "tests/js5/test_gate.py", "tests/js5/test_deepak_gate.py", "tests/js5/test_js5_cli.py"],
+                        "tests/js5/test_gate.py", "tests/js5/test_deepak_gate.py", "tests/js5/test_js5_cli.py",
+                        "tests/js5/test_gate_ta_review.py", "tests/js5/test_gate_ta_review2.py"],
                        cwd=dst, capture_output=True, text=True)
     failed = sorted(set(re.findall(r"^FAILED (\S+)", r.stdout, re.M)))
     last = r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr.strip()[-200:]
