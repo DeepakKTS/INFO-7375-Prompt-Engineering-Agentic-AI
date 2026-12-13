@@ -24,7 +24,8 @@
 - The fresh lookup for greenhouse:stripe:8243617 returned HTTP 200 [evidence: proposals/20261213T205808Z-v1/lookups-20261213T205832Z.json#/lookups/greenhouse:stripe:8243617/status = 200]
 - The fresh lookup for lever:palantir:636fc05c-d348-4a06-be51-597cb9e07488 returned HTTP 200 [evidence: proposals/20261213T205808Z-v1/lookups-20261213T205832Z.json#/lookups/lever:palantir:636fc05c-d348-4a06-be51-597cb9e07488/status = 200]
 - Deepak recorded APPROVE for this proposal, with his reason verbatim [evidence: approvals/approvals.json#/records/0/verdict = APPROVE] [evidence: approvals/approvals.json#/records/0/approver = Deepak Kumaran T S]
-- The gate then returned APPROVE with 3 approved items [evidence: proposals/20261213T205808Z-v1/gate-after-approval-check.json#/verdict = APPROVE] [evidence: proposals/20261213T205808Z-v1/gate-after-approval-check.json#/deferred_count = 0]
+- The gate run just after the approval returned APPROVE, but it reused the lookups taken before the approval and was not an after-approval check [evidence: proposals/20261213T205808Z-v1/gate-after-approval-check.json#/verdict = APPROVE] [evidence: proposals/20261213T205808Z-v1/gate-after-approval-check.json#/after_approval = false]
+- The real pre-action check, with fresh lookups taken after the approval, returned APPROVE with 3 approved items [evidence: proposals/20261213T205808Z-v1/gate-pre-action-fresh.json#/after_approval = true] [evidence: proposals/20261213T205808Z-v1/gate-pre-action-fresh.json#/verdict = APPROVE] [evidence: proposals/20261213T205808Z-v1/gate-pre-action-fresh.json#/approved_keys/2 = lever:palantir:636fc05c-d348-4a06-be51-597cb9e07488]
 
 ## Fingerprint demonstration (SEEDED)
 
@@ -51,7 +52,7 @@
 
 ## Tests and checks
 
-- The full test suite passed: 874 tests [evidence: evidence/phase4/pytest_full.txt "874 passed"]
+- The full test suite passed: 882 tests [evidence: evidence/phase4/pytest_full.txt "882 passed"]
 - The mutation check patched 9 wrong versions of the gate into a copy and every one was caught [evidence: evidence/mutants/mutation_check.txt "mutation_check: every wrong version caught"]
 - The JS4 card-network false positive was fixed test-first: red in commit 81e0860, green in commit afe6335 [evidence: commit 81e0860] [evidence: commit afe6335]
 - The email scan found 0 addresses outside @example.com in the derived files (the file count is in the record and grows as files are added) [evidence: evidence/phase4/email_scan.txt "0 address(es) outside @example.com"]
@@ -59,4 +60,4 @@
 ## Carried from earlier work
 
 - JS3's reject audit put filter v1's miss rate among rejects at 14.7% to 49.4% (9 of 30 judged relevant), so the 3 keeps are a strict subset of what I might want [evidence: git 25da6f5:fall2026/deepak-kumaran-ts/js3-filter-tool-score/AUDIT.md "14.7% to 49.4%"] [evidence: git 25da6f5:fall2026/deepak-kumaran-ts/js3-filter-tool-score/AUDIT.md "9 of 30 random rejects were judged relevant"]
-- JS4 left 86 of 102 disappeared postings unverified because of the lookup budget [evidence: runs/20261206T190004Z/js4/liveness.json "unverified (budget)"] [evidence: evidence/memory/two_day_diff.txt "102"]
+- JS4 left 86 of 102 disappeared postings unverified because of the lookup budget [evidence: evidence/phase5/js4_liveness_counts.txt "unverified (budget): 86"] [evidence: evidence/phase5/js4_liveness_counts.txt "total: 102"]

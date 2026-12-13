@@ -10,6 +10,6 @@ Part of the Chapter 15 packet (Job-Search Agent 5, Deepak Kumaran T S). Written 
 3. `propose`: 3 items, fingerprint;
 4. `lookup`: fresh GETs at each item's own endpoint (all 3 day-3 items were Greenhouse or Lever);
 5. my decision at the gate, recorded with `approve`;
-6. `gate`, the pre-action check: approval predicate plus fresh lookups.
+6. `gate`, run once right after the approval on the pre-approval lookups. The real pre-action check (`gate --fresh --after-approval`, new lookups taken after the approval) ran at 22:09:02Z and returned APPROVE (proposals/20261213T205808Z-v1/gate-pre-action-fresh.json).
 
 The documents came before the gate code: APPROVAL.md, REGISTER.md and the failure prediction are in commit be66970, and the first gate code is in a later commit (52dbb42).

@@ -11,7 +11,8 @@ Part of the Chapter 15 packet (Job-Search Agent 5, Deepak Kumaran T S). Written 
 
 **What cleared it on day 3.**
 - I recorded APPROVE for the day-3 proposal ([approval record](../approvals/approvals.json) "Deepak Kumaran T S").
-- The gate then returned APPROVE ([gate output](../proposals/20261213T205808Z-v1/gate-after-approval-check.json) "approved by Deepak Kumaran T S").
+- The gate run just after the approval returned APPROVE, but it reused the lookups taken before the approval: it names the 20:58:32Z lookups file, [gate output](../proposals/20261213T205808Z-v1/gate-after-approval-check.json) "lookups-20261213T205832Z.json", and its after_approval field is false. TA review 1 found this. The gate now defers any item whose lookup is older than the approval, when run with --after-approval.
+- The real pre-action check ran at 22:09:02Z with fresh lookups taken after the approval, and returned APPROVE for all 3 items: [pre-action check](../proposals/20261213T205808Z-v1/gate-pre-action-fresh.json) "approved by Deepak Kumaran T S at 2026-12-13T21:01:57Z".
 
 **What the gate refused.**
 - A SEEDED copy with one title changed: [gate output](../proposals/SEEDED_changed_20261213T205808Z-v1/gate-old-approval.json) "fingerprint mismatch: approvals name d050bba131b7" ([demo](../evidence/phase3/fingerprint_demo.txt) "fingerprints differ: True").
@@ -24,6 +25,7 @@ Part of the Chapter 15 packet (Job-Search Agent 5, Deepak Kumaran T S). Written 
 - Limits:
   - In the real pipeline, ESCALATE is reached only through the evaluation runner, which runs every check on every item. A posting that filter v1 rejects never reaches the gate.
   - Predicate 5 (the attention budget) counts items. It cannot check that I actually read each posting.
+  - The demo passed an empty approvals list. With the committed approvals file, the DEFER demo proposal comes from the same collection run as my approved one, so it would be refused as a fingerprint mismatch instead. Before the fix in TA review 1, any approval for any run had that effect, so DEFER "no approval yet" could not be reached in real use. A test now covers an approval for another run: [test](../tests/js5/test_gate_ta_review.py) "def test_approval_for_another_runs_proposal_does_not_refuse_this_one".
 
 **Proof the gate's tests bite.** Nine wrong versions were patched in, and each was caught: [mutation check](../evidence/mutants/mutation_check.txt) "every wrong version caught".
 

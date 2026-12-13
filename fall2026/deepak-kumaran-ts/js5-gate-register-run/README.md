@@ -26,7 +26,7 @@ Set up and test:
     .venv/bin/pip install -r requirements.txt
     .venv/bin/python -m pytest -q
 
-Re-check the committed results offline:
+Re-check the committed results offline. From a git clone, everything passes. From the zip, which has no .git, two tests (test_link_check_personal_repo_permalink and test_claims_git_show_marker) fail, and claims_check reports the two claims that cite earlier assignments with `git show` as UNSUPPORTED (found by TA review 1):
 
     python3 scripts/claims_check.py REPORT.md
     python3 scripts/link_check.py
@@ -60,10 +60,10 @@ To pause everything: create the file config/PAUSE. The loop, lookup, gate and ev
    - jobwatch/gate.py and jobwatch/js5cli.py;
    - a sponsorship false positive fixed red then green (81e0860, afe6335);
    - nine wrong versions of the gate, each caught (evidence/mutants/mutation_check.txt);
-   - full suite: 874 passed (evidence/phase4/pytest_full.txt).
+   - full suite: 882 passed (evidence/phase4/pytest_full.txt).
 3. **Day 3, a real collection run** 20261213T205808Z: exit 3 INCOMPLETE, because only the deliberate 404 board failed. 1247 postings; filter v1 kept 3 (evidence/phase3/day3_commands.txt, evidence/phase3/filter_v1_20261213T205808Z.txt).
 4. **The proposal** has 3 items, fingerprint d050bba1…. Fresh lookups at each posting's own endpoint returned 3 × HTTP 200 (proposals/20261213T205808Z-v1.json, proposals/20261213T205808Z-v1/lookups-20261213T205832Z.json).
-5. **My gate decision.** APPROVE, recorded from my AskUserQuestion answer (approvals/approvals.json; evidence/clearances/gate_clearances.md). The pre-action check then returned APPROVE (proposals/20261213T205808Z-v1/gate-after-approval-check.json).
+5. **My gate decision.** APPROVE, recorded from my AskUserQuestion answer (approvals/approvals.json; evidence/clearances/gate_clearances.md). The gate run at 21:02 reused the lookups taken before the approval and was not an after-approval check. The real pre-action check (`gate --fresh --after-approval`) ran later, at 22:09:02Z, with 3 fresh lookups taken after the approval, and returned APPROVE (proposals/20261213T205808Z-v1/gate-after-approval-check.json; proposals/20261213T205808Z-v1/gate-pre-action-fresh.json; found by TA review 1).
 6. **Fingerprint demonstration (SEEDED).** One title was changed, giving a new fingerprint, and my old approval was refused with "fingerprint mismatch" (evidence/phase3/fingerprint_demo.txt).
 7. **Evaluation set.** 10 real items with real fresh lookups: 7 of 10 skipped (evaluation/day3-real.md). That rate follows from how the set was built (APPROVAL.md, Errata). My adversarial item (SEEDED) was skipped by filter v1 (evaluation/adversarial-seeded.md).
 8. **Controlled failure.** The closure of an approved item was SEEDED, replaying a real 404 body. The pre-action check refused with "closed after approval". The recovery was staged and I accepted it; the 2-item recovery proposal has no approval (CONTROLLED_FAILURE.md; evidence/phase3/controlled_failure_trigger.txt).

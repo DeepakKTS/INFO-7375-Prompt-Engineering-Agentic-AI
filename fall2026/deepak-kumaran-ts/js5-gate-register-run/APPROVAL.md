@@ -136,7 +136,7 @@ Written by Claude Code (claude-opus-5-5), 2026-12-13, after the audit review (ev
 - The skip rate of 7 of 10 (evaluation/day3-real.md) follows from how the set was built. 7 items were chosen because they should be skipped, and the 3 day-3 keeps were known to be approvable. So the rate shows that each check fires on a known case. It does not show how well the agent discriminates on postings it has not seen.
 - Which check rejected what (evaluation/day3-real.md):
   - Filter v1 rejected 6 of the 7 before any gate check: both dead items, both location items and both authorization items.
-  - The gate checks also fired on all 6, because the runner runs every check: REFUSE closed (404) for the dead items, REFUSE location for the location items, ESCALATE for the authorization items.
+  - The evaluation runner's checks also fired on all 6, because it runs every check (jobwatch/evaluation.py, which uses its own location rule; gate.decide has no market-location rule): REFUSE closed (404) for the dead items, REFUSE location for the location items, ESCALATE for the authorization items.
   - Only the keyword-only item, greenhouse:stripe:8346831, got past filter v1. It was skipped only because its fresh lookup returned 404. On its content, the agent was fooled: filter v1 keeps it with score 10 (evidence/phase1/evalset_candidates.txt).
 - When I tried to fool my own agent, the SEEDED item was skipped by filter v1 ("no role word") before any gate check ran (evaluation/adversarial-seeded.md, 1 of 1 skipped). So the gate itself was not tested by it.
 
