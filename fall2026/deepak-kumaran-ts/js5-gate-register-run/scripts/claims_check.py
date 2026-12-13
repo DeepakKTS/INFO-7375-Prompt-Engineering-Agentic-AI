@@ -1,8 +1,8 @@
 """JS5 claim-to-evidence tool (brief Step 3). Reads a report, extracts each claim, resolves its
 evidence markers against committed records, and writes the graph.
 
-A claim is every bullet line ("- ...") of the report, and every other non-heading line that
-contains a digit. A claim carries one or more markers:
+A claim is every bullet line ("- ...") of the report, and every other line that contains a digit,
+except headings, table rules and blockquote lines ("> ...", used for the report's own front matter). A claim carries one or more markers:
   [evidence: PATH#/json/pointer = VALUE]   the JSON value at the pointer equals VALUE (as JSON or as text)
   [evidence: PATH:LINE "phrase"]           the phrase appears on that line of PATH
   [evidence: PATH "phrase"]                the phrase appears in PATH
@@ -20,7 +20,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-MARK = re.compile(r"\[evidence:\s*([^\]]+)\]")
+MARK = re.compile(r"\[evidence:\s*((?:[^\[\]]|\[\])+)\]")
 PTR = re.compile(r"^(\S+?)#(/\S*)\s*=\s*(.+)$")
 LINE = re.compile(r'^(\S+?):(\d+)\s+"(.+)"$')
 PHRASE = re.compile(r'^(\S+?)\s+"(.+)"$')
