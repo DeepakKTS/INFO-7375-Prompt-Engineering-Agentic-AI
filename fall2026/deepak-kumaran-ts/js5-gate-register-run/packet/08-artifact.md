@@ -7,7 +7,7 @@ Part of the Chapter 15 packet (Job-Search Agent 5, Deepak Kumaran T S). Written 
 - greenhouse:stripe:8243617, Machine Learning Engineer, Radar, Seattle;
 - lever:palantir:636fc05c-d348-4a06-be51-597cb9e07488, Forward Deployed AI Engineer, New York, NY.
 
-**Its state now.** After the SEEDED closure, the recovery proposal holds 2 items and waits for a fresh decision: [recovery](../CONTROLLED_FAILURE.md#recovery) "The new proposal waits for a fresh decision from me". My approval was for the 3-item version only.
+**Its state now.** After the SEEDED closure, the recovery proposal holds 2 items and waits for a fresh decision: [recovery](../CONTROLLED_FAILURE.md#recovery) "The new proposal waits for a fresh decision from me". My approval was for the 3-item version only. The recovery steps themselves were reviewed and accepted: [Reviewed by](../CONTROLLED_FAILURE.md#reviewed-by) "I accept this recovery because the closed item has been removed". The dropped posting, greenhouse:stripe:8243617, is in fact still live; a real fresh lookup at 21:40:56Z returned 200: [demo](../evidence/phase4/verdicts_demo.json) "live: fresh lookup HTTP 200 at 2026-12-13T21:40:56Z".
 
 **How to reproduce the checks.** Run these from this folder:
 - `python3 scripts/claims_check.py REPORT.md`

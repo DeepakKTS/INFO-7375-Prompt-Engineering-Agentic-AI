@@ -89,3 +89,17 @@ Deepak Kumaran T S, 2026-12-13.
 - **Reason:** "I accept this recovery because the closed item has been removed and the new fingerprint correctly identifies the changed proposal. The previous approval is no longer valid for this version, so refusing to reuse it is the right safety behavior. I want to make a fresh decision based on the current items rather than relying on approval given to an earlier version." (my words)
 
 Disclosure: my first answer was "Accept", with a reason that began "I would revise the recovery rather than accept it as-is" and was about rollback and external side effects this agent does not have. Claude Code asked again, quoting both, and the verdict and reason above are my second answer.
+
+## Notes added after the review (finding F3)
+
+Written by Claude Code (claude-opus-5-5), 2026-12-13, after the audit review (evidence/audit-review/response.md, finding F3). The sections above are unchanged.
+
+- **Where the closure was injected.** The trigger replaced only the network response, below the agent's own code:
+  - scripts/trigger_closure.py passes a transport (`ClosureTransport`) to `cli.main`;
+  - the gate built the per-posting URL itself (`gate.lookup_url`) and made the request through `Tools.fetch_json`, which ran `policy.check()` first;
+  - for that one URL the transport raised HTTP 404 with the captured body instead of opening a connection.
+
+  So the request path and the gate's handling of a 404 ran for real. Whether the source would have answered 404 was not exercised, because the closure was SEEDED.
+- **Why the observation matches the prediction word for word.** The Prediction (commit be66970, 15:42 ET) contains "closed after approval: fresh lookup HTTP 404". jobwatch/gate.py was written afterwards (commit 52dbb42, 15:49 ET), and its reason text was taken from that sentence. So the match shows the code does what the prediction specified. It is not an independent confirmation of the reason text. What the run did confirm is the verdict (REFUSE), the exit code (8), "approved 0", and that the 404 came from the per-posting lookup and not from the board list.
+- **Which posting was dropped, and is it really closed.** greenhouse:stripe:8243617, Machine Learning Engineer, Radar. It is not closed. Its real fresh lookups returned HTTP 200 at 20:58:32Z (proposals/20261213T205808Z-v1/lookups-20261213T205832Z.json) and again at 21:40:56Z (evidence/phase4/verdicts_demo.json, "defer" block). Only the 3-item approved version contains it. The recovery proposal leaves it out because of the SEEDED closure, and is not approved.
+- **Review.** The recovery steps 1 to 3 were reviewed by me and accepted (section Reviewed by above). The new 2-item proposal is a separate matter: it is still waiting for a fresh decision, and none has been recorded.
