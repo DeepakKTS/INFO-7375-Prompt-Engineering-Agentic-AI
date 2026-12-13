@@ -57,3 +57,35 @@ I review this recovery and answer accept, revise or reject, with my reason in my
 **Why I expect it.** "I expect this failure because job postings can be closed or removed after the agent discovers and filters them, meaning an item that was valid when I approved it may no longer be available when the agent checks it again before taking action." (my words)
 
 I confirmed this Prediction, with the status line above, on 2026-12-13 ("Confirm with that line", chosen from options drafted by Claude Code).
+
+## Triggered
+
+Phase 3f, 2026-12-13, after my real approval of the day-3 proposal. Approval record in approvals/approvals.json; commit e5c2f71.
+
+- **Command:** `.venv/bin/python -B scripts/trigger_closure.py`. Output: evidence/phase3/controlled_failure_trigger.txt, commit cdead45.
+- **What was SEEDED:** the closure only. The request to `https://boards-api.greenhouse.io/v1/boards/stripe/jobs/8243617` (approved item greenhouse:stripe:8243617) was intercepted. It was answered with HTTP 404 and a real body: the 38-byte 404 body that a real day-3 fresh lookup of the dead posting greenhouse:stripe:5601879 returned. That body is `{"status":404,"error":"Job not found"}`, file evaluation/day3-real/lookup-bodies/greenhouse_stripe_5601879-20261213T210309Z.body, commit 6cb5e92.
+- **What was real:** the other two approved items got real fresh lookups at their sources, both HTTP 200 (proposals/20261213T205808Z-v1/lookups-20261213T210524Z.json). The SEEDED record in that file is marked in proposals/20261213T205808Z-v1/lookups-20261213T210524Z.json.SEEDED.txt.
+
+## Caught by
+
+The independent check predicted above: the fresh lookup at the posting's own endpoint, inside the pre-action gate check (`gate --fresh --after-approval`).
+
+- **Observed:** exit 8, verdict REFUSE, approved 0. The reason was "greenhouse:stripe:8243617: closed after approval: fresh lookup HTTP 404" (proposals/20261213T205808Z-v1/gate-SEEDED-closure.json).
+- **Against the prediction:** this matches the expected observation word for word. My approval stopped counting, and nothing reached the action.
+- **What did not catch it:** the producer. The day-3 board list (runs/20261213T205808Z/raw/greenhouse_stripe_attempt1.body) and filter v1 still list the item, because they were read before the closure.
+
+## Recovery
+
+Staged by scripts/trigger_closure.py, in the same commit cdead45:
+1. The closed item was dropped.
+2. The new proposal proposals/20261213T205808Z-v1-recovery.json holds the two remaining items. Its fingerprint is b544c509cf4700ce9b1636cb31dcee1bff249499e016deb25545f71ba0cc1f22; the old one was d050bba131b78012b888f10ff458200ae8d3908eda4d2ba6351bb82edd4e105c.
+3. The gate on the new proposal returned REFUSE: "fingerprint mismatch: approvals name d050bba131b7, this proposal is b544c509cf47" (proposals/20261213T205808Z-v1-recovery/gate-old-approval.json). The old yes cannot ride on the changed shortlist.
+4. The new proposal waits for a fresh decision from me. When asked, I chose to record no approval for it ("Record no approval", chosen from options drafted by Claude Code), so it is still waiting.
+
+## Reviewed by
+
+Deepak Kumaran T S, 2026-12-13.
+- **Verdict:** Accept.
+- **Reason:** "I accept this recovery because the closed item has been removed and the new fingerprint correctly identifies the changed proposal. The previous approval is no longer valid for this version, so refusing to reuse it is the right safety behavior. I want to make a fresh decision based on the current items rather than relying on approval given to an earlier version." (my words)
+
+Disclosure: my first answer was "Accept", with a reason that began "I would revise the recovery rather than accept it as-is" and was about rollback and external side effects this agent does not have. Claude Code asked again, quoting both, and the verdict and reason above are my second answer.
