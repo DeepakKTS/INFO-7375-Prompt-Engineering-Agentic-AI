@@ -7,6 +7,7 @@ contains a digit. A claim carries one or more markers:
   [evidence: PATH:LINE "phrase"]           the phrase appears on that line of PATH
   [evidence: PATH "phrase"]                the phrase appears in PATH
   [evidence: commit HASH]                  HASH names a commit (git cat-file -e)
+  [evidence: git COMMIT:REPOPATH "phrase"] the phrase appears in `git show COMMIT:REPOPATH` (an earlier assignment)
 A claim with no marker, or with a marker that does not resolve, is UNSUPPORTED.
 
 Run: python3 scripts/claims_check.py REPORT.md [--write]
@@ -24,6 +25,7 @@ PTR = re.compile(r"^(\S+?)#(/\S*)\s*=\s*(.+)$")
 LINE = re.compile(r'^(\S+?):(\d+)\s+"(.+)"$')
 PHRASE = re.compile(r'^(\S+?)\s+"(.+)"$')
 COMMIT = re.compile(r"^commit\s+([0-9a-f]{7,40})$")
+GITSHOW = re.compile(r'^git\s+([0-9a-f]{7,40}):(\S+)\s+"(.+)"$')
 
 
 def pointer(doc, ptr):
@@ -35,6 +37,12 @@ def pointer(doc, ptr):
 
 
 def resolve(marker, root):
+    m = GITSHOW.match(marker)
+    if m:
+        commit, path, phrase = m.groups()
+        r = subprocess.run(["git", "show", f"{commit}:{path}"], cwd=root, capture_output=True)
+        ok = r.returncode == 0 and phrase in r.stdout.decode("utf-8", "replace")
+        return ok, f"git show {commit}:{path}" + ("" if ok else " lacks the phrase or is missing")
     m = COMMIT.match(marker)
     if m:
         ok = subprocess.run(["git", "cat-file", "-e", m.group(1) + "^{commit}"], cwd=root, capture_output=True).returncode == 0

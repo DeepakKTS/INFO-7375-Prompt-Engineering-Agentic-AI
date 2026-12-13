@@ -104,3 +104,10 @@ def test_link_check_personal_repo_permalink():
     url = f"https://github.com/DeepakKTS/INFO-7375-Prompt-Engineering-Agentic-AI/blob/{head}/{rel}APPROVAL.md"
     body, anchor, kind = lc.target_text(ROOT / "packet" / "x.md", url)
     assert body is not None and "what a yes means" in body and kind.startswith("personal repo")
+
+
+def test_claims_git_show_marker():
+    cc = load("claims_check")
+    ok, _ = cc.resolve('git 25da6f5:fall2026/deepak-kumaran-ts/js3-filter-tool-score/AUDIT.md "14.7% to 49.4%"', str(ROOT))
+    bad, _ = cc.resolve('git 25da6f5:fall2026/deepak-kumaran-ts/js3-filter-tool-score/AUDIT.md "99.9% to 99.9%"', str(ROOT))
+    assert ok and not bad
