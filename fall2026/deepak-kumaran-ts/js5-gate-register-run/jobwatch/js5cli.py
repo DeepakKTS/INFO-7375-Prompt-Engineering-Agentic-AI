@@ -199,7 +199,12 @@ def cmd_gate(args, tools):
 
 def cmd_evaluate(args, tools):
     es = _json(tools, args.evalset)
-    res = evaluation.run(tools, es, _boards(tools))
+    def save_body(key, at, body):
+        path = f"evaluation/{args.out}/lookup-bodies/{key.replace(':', '_')}-{_stamp(at)}.body"
+        tools.write_file(path, body)
+        return path
+
+    res = evaluation.run(tools, es, _boards(tools), save_body=save_body)
     res["evalset"] = args.evalset
     _write(tools, f"evaluation/{args.out}.json", res)
     tools.write_file(f"evaluation/{args.out}.md", evaluation.to_markdown(res, f"Evaluation {args.out}").encode("utf-8"))

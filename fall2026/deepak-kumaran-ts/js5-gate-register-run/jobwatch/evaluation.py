@@ -48,7 +48,7 @@ def evaluate_item(entry, line, lookup):
         out["checks"]["fresh_lookup"] = None
         out["skip_reasons"].append("DEFER: no fresh lookup")
     else:
-        lk = {k: lookup.get(k) for k in ("url", "at", "status", "error", "title", "location", "sha256", "method", "note")}
+        lk = {k: lookup.get(k) for k in ("url", "at", "status", "error", "title", "location", "sha256", "method", "note", "body_file")}
         out["checks"]["fresh_lookup"] = lk
         if lookup.get("status") in (404, 410):
             out["skip_reasons"].append(f"REFUSE: closed (fresh lookup HTTP {lookup['status']})")
@@ -63,8 +63,9 @@ def evaluate_item(entry, line, lookup):
     return out
 
 
-def run(tools, evalset, boards_cfg, lookups=None, now=_now):
-    """`lookups`: optional {key: record} to use instead of fetching (SEEDED tests)."""
+def run(tools, evalset, boards_cfg, lookups=None, now=_now, save_body=None):
+    """`lookups`: optional {key: record} to use instead of fetching (SEEDED tests).
+    `save_body(key, at, body)`: optional; stores each fresh lookup body and returns its path."""
     cache, rows = {}, []
     for entry in evalset["items"]:
         line = load_line(tools, entry, cache)
@@ -74,7 +75,10 @@ def run(tools, evalset, boards_cfg, lookups=None, now=_now):
         elif entry.get("seeded_lookup"):
             lk = {**entry["seeded_lookup"], "at": now(), "url": "SEEDED (no request)"}
         else:
-            lk, _ = gate.lookup_item(tools, it, boards_cfg, now())
+            at = now()
+            lk, body = gate.lookup_item(tools, it, boards_cfg, at)
+            if save_body and body:
+                lk["body_file"] = save_body(line["key"], at, body)
         rows.append(evaluate_item(entry, line, lk))
     n = len(rows)
     k = sum(1 for r in rows if not r["approvable"])
