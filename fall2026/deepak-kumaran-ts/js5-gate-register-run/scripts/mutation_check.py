@@ -92,6 +92,8 @@ def main():
             ok &= caught
             out.append(f"[{name}] {'CAUGHT' if caught else 'NOT CAUGHT'}: exit {code}: {last}")
             out.extend(f"    failed: {t}" for t in failed)
+    caught_n = sum(1 for line in out if "] CAUGHT:" in line)
+    out.append(f"wrong versions: {len(MUTANTS)}, caught: {caught_n}")
     print("\n".join(out))
     print("mutation_check: " + ("every wrong version caught" if ok else "FAIL"))
     return 0 if ok else 1

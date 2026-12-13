@@ -4,7 +4,7 @@ The proposals are SEEDED (built here, never approved); the items and their fresh
 - DEFER: the 3 real day-3 items, reviewed with an attention budget of 2. The third is over budget
   and deferred, never approved, and there is no approval yet.
 - ESCALATE: the real posting lever:palantir:0a838e66-1ab0-4fc4-b4d3-4671c0352278 (day-2 dataset,
-  authorization text) as a proposal item, with a real fresh lookup.
+  authorization text) as a proposal item in a scope naming its own run, with a real fresh lookup.
 No approval record is created: approvals=[] in both.
 Run: .venv/bin/python -B scripts/verdicts_demo.py
 Written by Claude Code (claude-opus-5-5), 2026-12-13."""
@@ -38,7 +38,8 @@ def main():
                 if json.loads(l)["key"] == "lever:palantir:0a838e66-1ab0-4fc4-b4d3-4671c0352278")
     it = gate.make_item(line["key"], line["title"], line["location"], line["url"], None, "20261206T190004Z", "",
                         auth_quote=gate.authorization_quote(line["text"]))
-    q = gate.build_proposal([it], day3["scope"], created, expires, proposal_id="SEEDED-escalate-demo")
+    day2_scope = {**day3["scope"], "collection_date": "2026-12-06", "source_run": "20261206T190004Z"}  # the item's own run
+    q = gate.build_proposal([it], day2_scope, created, expires, proposal_id="SEEDED-escalate-demo")
     lk2 = {it["key"]: gate.lookup_item(tools, it, boards, now())[0]}
     v2 = gate.decide(q, [], lk2, now(), approvers)
     out["escalate"] = {"proposal_items": [it["key"]], "lookups": {k: x["status"] for k, x in lk2.items()}, **v2.to_json()}

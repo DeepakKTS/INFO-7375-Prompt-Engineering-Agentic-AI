@@ -23,16 +23,16 @@
    },
    "greenhouse:stripe:8187574": {
     "verdict": "APPROVE",
-    "reason": "live: fresh lookup HTTP 200 at 2026-12-13T21:40:56Z"
+    "reason": "live: fresh lookup HTTP 200 at 2026-12-13T22:20:46Z"
    },
    "greenhouse:stripe:8243617": {
     "verdict": "APPROVE",
-    "reason": "live: fresh lookup HTTP 200 at 2026-12-13T21:40:56Z"
+    "reason": "live: fresh lookup HTTP 200 at 2026-12-13T22:20:46Z"
    }
   },
   "approved_keys": [],
   "deferred_count": 1,
-  "fingerprint": "86bbd99fab6ef8d4e6b873746d3a62cccf468b842e3c597846457ae1a6d1d447"
+  "fingerprint": "c32404f6e2052e6196cfa532187b4495d835a3bf6b15943b51e45d26907d51e3"
  },
  "escalate": {
   "proposal_items": [
@@ -53,6 +53,6 @@
   },
   "approved_keys": [],
   "deferred_count": 0,
-  "fingerprint": "46467e036c3c1c2c9ff4fa644f3df23a2832af849d46bba83c7433cb77c52a60"
+  "fingerprint": "842fd1a8f34dddfe24919ac58a8451fea22f1a82118c3334a653f3a2725a236f"
  }
 }
