@@ -72,6 +72,12 @@ To pause everything: create the file config/PAUSE. The loop, lookup, gate and ev
 11. **Packet.** packet/01-10; every link was opened and its phrase found (packet/LINKS.md).
 12. **Audit.** Predictions were committed (28f6a02) before a documentation-only `claude -p` review (2fbf2b7, evidence/audit-review/). I judged all 12 findings genuine, and the fixes went in one commit each (packet/09-audit-note.md).
 13. **Decision:** narrow (packet/10-transfer-reflection.md). Sign-off: SIGNOFF.md.
+14. **Independent TA reviews.** Two fresh Claude agents (claude-opus-5-5) graded a `git archive` copy against the brief; the reports are kept private. The first found three gate defects:
+    - an approval for one proposal made every other proposal a "fingerprint mismatch";
+    - approval timestamps were not checked;
+    - an after-approval check accepted lookups taken before the approval.
+
+    Each was fixed test-first: red in 0e8628c, green in 8b294ca (evidence/phase5/). The real pre-action check then ran with fresh lookups (d6f6edc, evidence/phase5/pre_action_fresh.txt).
 
 ## Contents
 - APPROVAL.md: what a yes means (proposal, predicate, fingerprint, verdicts, evaluation set, attention budget), plus errata after the review.
