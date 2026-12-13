@@ -94,7 +94,7 @@ The agent may never:
 Written by Claude Code (claude-opus-5-5), 2026-12-13, after the audit review (evidence/audit-review/response.md, finding F6). Everything above this section is as committed in be66970. No rule or label above is changed; changing one would be my decision, and I was not asked to make it.
 
 - **Never 6 is narrower than the brief.** The brief's rule is "store another person's data", with no list of files. Never 6 lists the derived files and leaves out the raw board bodies and the datasets. Those are exactly where the two role mailboxes I labeled personal are stored:
-  - day 3 alone: 315 occurrences of the palantir.com mailbox and 120 of the linear.app mailbox, across the raw bodies, the dataset and 5 committed fresh-lookup bodies (evidence/phase4/raw_email_count_day3.txt);
+  - day 3 alone: 316 occurrences of the palantir.com mailbox and 120 of the linear.app mailbox, across the raw bodies, the dataset and 6 committed fresh-lookup bodies (evidence/phase4/raw_email_count_day3.txt, recounted after the 22:09:02Z pre-action lookups);
   - days 1 and 2: evidence/phase1/raw_email_count.txt.
 
   So, read against the brief's wording, the agent does store data that I labeled personal. It stores it verbatim as source evidence and never derives it.
@@ -103,3 +103,4 @@ Written by Claude Code (claude-opus-5-5), 2026-12-13, after the audit review (ev
   - "Active US Security clearance or eligibility and willingness to obtain a US Security clearance"
   - "This position requires authorization to work in the United States without employer sponsorship now or in the future"
 - **Whose eligibility (finding F12).** The Deferral section's "my eligibility" (my words) refers to the persona the agent is configured for. Riley Okafor is fictional and has no work-authorization field. For Riley, career services could not answer the question. The rule is written for a real user, who takes the question there themselves.
+- **Fixture count.** The Data table says fixtures/seeded/ holds 19 files. That was true when it was written. A 20th, SEEDED_adversarial_evalset.json, was added in Phase 3e (commit 917b1f4).

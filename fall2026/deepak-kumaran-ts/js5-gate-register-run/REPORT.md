@@ -14,6 +14,7 @@
 - It used 6 requests [evidence: runs/20261213T205808Z/summary.json#/requests_used = 6]
 - The day-3 dataset holds 1247 postings [evidence: data/postings-20261213T205808Z.meta.json#/postings = 1247]
 - Filter v1 kept 3 of the 1247 postings [evidence: evidence/phase3/filter_v1_20261213T205808Z.txt "1247 postings: keep 3"]
+- On the whole day-3 run, filter v1 rejected 1244 of the 1247 postings, so almost everything was skipped before the gate [evidence: evidence/phase3/filter_v1_20261213T205808Z.txt "reject 1244"]
 
 ## The proposal and the gate
 
@@ -52,8 +53,8 @@
 
 ## Tests and checks
 
-- The full test suite passed: 882 tests [evidence: evidence/phase4/pytest_full.txt "882 passed"]
-- The mutation check patched 9 wrong versions of the gate into a copy and every one was caught [evidence: evidence/mutants/mutation_check.txt "mutation_check: every wrong version caught"]
+- The full test suite passed: 889 tests [evidence: evidence/phase4/pytest_full.txt "889 passed"]
+- The mutation check patched 17 wrong versions of the gate into a copy (9 from the brief, 8 added after the TA reviews) and every one was caught [evidence: evidence/mutants/mutation_check.txt "wrong versions: 17, caught: 17"] [evidence: evidence/mutants/mutation_check.txt "mutation_check: every wrong version caught"]
 - The JS4 card-network false positive was fixed test-first: red in commit 81e0860, green in commit afe6335 [evidence: commit 81e0860] [evidence: commit afe6335]
 - The email scan found 0 addresses outside @example.com in the derived files (the file count is in the record and grows as files are added) [evidence: evidence/phase4/email_scan.txt "0 address(es) outside @example.com"]
 

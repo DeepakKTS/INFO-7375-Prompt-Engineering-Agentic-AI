@@ -151,3 +151,11 @@ Written by Claude Code (claude-opus-5-5), 2026-12-13, after the audit review (ev
 - All three committed collection runs (runs/*/summary.json) ended INCOMPLETE (exit 3), each only because of that board, and the approval predicate does not require a complete run. An approval can therefore cover a shortlist from a run in which a real board also failed. On day 3, every real board was OK (runs/20261213T205808Z/summary.json).
 
 **Predicate 5 and the day-3 review (added after TA review 1).** Section 6 sizes the attention budget for "a reading of the full posting text". I did not read the full text of the 3 day-3 postings before approving. I approved from the title, location, URL, fresh-lookup status and quotes shown (SIGNOFF.md, Not checked item 8). The gate counts items, so it cannot tell the difference.
+
+**Known limits of the gate (added after TA review 2).**
+- ESCALATE comes only from the authorization quote stored at collection time. The gate does not re-scan the fresh lookup body.
+- The authorization pattern (jobwatch/gate.py `AUTH_REQ`) caught every relevant case in the real data, but may miss other phrasings, for example "We do not offer visa sponsorship" or "TS/SCI clearance required".
+- A 200 lookup that returns no title or location is treated as live.
+- The lookup record's key and URL are not checked against the item.
+- `gate --now` accepts any time; the value is recorded in the gate output.
+- `next_run_after` in jobwatch/js5cli.py lists runs/ with os.listdir, outside jobwatch/tools.py and policy.check(). It only reads directory names.

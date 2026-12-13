@@ -32,6 +32,8 @@ Sections 2 and 3 were written by Claude Code (claude-opus-5-5), 2026-12-13, afte
 
 The reviewer also raised 8 things I did not predict: F1, F5, F6 and F8 to F12.
 
+That hit rate is not independent. The reviewer's prompt contained section 1 with my predictions ([prompt](../evidence/audit-review/prompt.md) "What I predicted the reviewer would raise"), and all three were limits the documents already stated (found by TA review 2).
+
 ## 3. Findings and my judgments
 
 I judged every finding genuine (12 of 12; chosen from options drafted by Claude Code, in three groups of four). Each option's description noted facts the reviewer could not see.

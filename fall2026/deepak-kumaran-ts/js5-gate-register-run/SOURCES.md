@@ -8,7 +8,7 @@ The "read by Deepak" column comes from my AskUserQuestion answer on 2026-12-13. 
 
 | source | where | accessed | read by Deepak |
 |---|---|---|---|
-| Job-Search Agent 5 brief (Canvas) | copied into private/ASSIGNMENT.md (not published) | 2026-12-13 | yes |
+| Job-Search Agent 5 brief (Canvas) | copied into private/ASSIGNMENT.md; the full brief is also inside the published reviewer prompt, evidence/audit-review/prompt.md | 2026-12-13 | yes |
 | Course AI policy | https://github.com/nikbearbrown/info-7375-prompt-engineering-for-generative-ai/blob/main/prerequisites/ai-policy.md (quoted in REGISTER.md, Data) | 2026-12-13 | yes |
 | GitHub posting rules | https://github.com/nikbearbrown/info-7375-prompt-engineering-for-generative-ai/blob/main/prerequisites/github-submission.md (quoted in REGISTER.md, Data) | 2026-12-13 | yes |
 | Frictional page | https://github.com/nikbearbrown/info-7375-prompt-engineering-for-generative-ai/blob/main/prerequisites/frictional.md (quoted in REGISTER.md, Data) | 2026-12-13 | yes |

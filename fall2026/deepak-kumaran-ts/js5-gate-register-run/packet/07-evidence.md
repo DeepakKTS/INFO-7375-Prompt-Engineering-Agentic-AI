@@ -2,7 +2,7 @@
 
 Part of the Chapter 15 packet (Job-Search Agent 5, Deepak Kumaran T S). Written by Claude Code (claude-opus-5-5), 2026-12-13, from committed files. Every link carries a quoted phrase, and scripts/link_check.py opened each target and found that phrase there (result in packet/LINKS.md). A pass shows the phrase is at the target. It does not by itself show that the sentence beside the link is true.
 
-**Every claim in the final report is traced to a record.** [CLAIMS.md](../CLAIMS.md) "the claims in REPORT.md and the records behind them" lists 33 claims, 0 UNSUPPORTED ([check output](../evidence/claims/claims_check_final.txt) "33 supported, 0 UNSUPPORTED"). One orphan claim was removed in its own commit: [CLAIMS.md](../CLAIMS.md#removed-claims-orphans) "Every shortlisted job is live and worth applying to.".
+**Every claim in the final report is traced to a record.** [CLAIMS.md](../CLAIMS.md) "the claims in REPORT.md and the records behind them" lists 35 claims, 0 UNSUPPORTED ([check output](../evidence/claims/claims_check_final.txt) "35 supported, 0 UNSUPPORTED"). One orphan claim was removed in its own commit: [CLAIMS.md](../CLAIMS.md#removed-claims-orphans) "Every shortlisted job is live and worth applying to.".
 
 **The evaluation set** is in [the result](../evaluation/day3-real.md) "Skipped 7 of 10 evaluated".
 - 7 of 10 real items were skipped.

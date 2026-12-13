@@ -27,7 +27,7 @@ Part of the Chapter 15 packet (Job-Search Agent 5, Deepak Kumaran T S). Written 
   - Predicate 5 (the attention budget) counts items. It cannot check that I actually read each posting.
   - The demo passed an empty approvals list. With the committed approvals file, the DEFER demo proposal comes from the same collection run as my approved one, so it would be refused as a fingerprint mismatch instead. Before the fix in TA review 1, any approval for any run had that effect, so DEFER "no approval yet" could not be reached in real use. A test now covers an approval for another run: [test](../tests/js5/test_gate_ta_review.py) "def test_approval_for_another_runs_proposal_does_not_refuse_this_one".
 
-**Proof the gate's tests bite.** Nine wrong versions were patched in, and each was caught: [mutation check](../evidence/mutants/mutation_check.txt) "every wrong version caught".
+**Proof the gate's tests bite.** 17 wrong versions were patched in, 9 from the brief and 8 added after the TA reviews, and each was caught: [mutation check](../evidence/mutants/mutation_check.txt) "wrong versions: 17, caught: 17".
 
 **Earlier gates reused.**
 - JS2's loop gate (exits, budgets, repeat rule): [JS2 GATE.md](https://github.com/DeepakKTS/INFO-7375-Prompt-Engineering-Agentic-AI/blob/b2ac5333102cafb5d72cf5f297715d326801dcf5/fall2026/deepak-kumaran-ts/js2-loop-tools-diff/GATE.md#3-repeat-rule) "Any further identical fetch in the same run is refused".
