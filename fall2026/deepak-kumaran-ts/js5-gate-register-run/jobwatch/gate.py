@@ -164,9 +164,20 @@ def approval_problems(a, proposal, fp, now, approvers, revocations, next_run_sta
         problems.append(f"expired: a newer collection run started at {next_run_started_at}")
     if a.get("scope") != proposal["scope"]:
         problems.append("scope mismatch")
+    if parse_ts(a["at"]) < parse_ts(proposal["created_at"]):
+        problems.append(f"approval dated {a['at']}, before the proposal was created at {proposal['created_at']}")
+    if parse_ts(a["at"]) > now:
+        problems.append(f"approval dated {a['at']}, in the future")
     if any(r["fingerprint"] == fp and parse_ts(r["at"]) >= parse_ts(a["at"]) for r in revocations):
         problems.append("revoked")
     return problems
+
+
+def same_run(scope_a, scope_b):
+    """Two scopes describe the same collection run: same source_run when both name one, else same collection date."""
+    if scope_a.get("source_run") and scope_b.get("source_run"):
+        return scope_a["source_run"] == scope_b["source_run"]
+    return scope_a.get("collection_date") == scope_b.get("collection_date")
 
 
 def decide(proposal, approvals, lookups, now, approvers, budget=ATTENTION_BUDGET, revocations=(),
@@ -197,9 +208,18 @@ def decide(proposal, approvals, lookups, now, approvers, budget=ATTENTION_BUDGET
     if valid:
         mine = max(valid, key=lambda a: parse_ts(a["at"]))
         proposal_refusals = [r for r in proposal_refusals if r.startswith("proposal altered")]
-    elif not matching and approvals:
-        olds = sorted({a.get("fingerprint", "")[:12] for a in approvals})
+    # TA review gap 7: only an approval for a shortlist of the same collection run can be a fingerprint mismatch.
+    # An approval for another run's proposal is simply not an approval of this one (no approval yet).
+    related = [a for a in approvals if same_run(a.get("scope") or {}, proposal["scope"])]
+    if not matching and related:
+        olds = sorted({a.get("fingerprint", "")[:12] for a in related})
         proposal_refusals.append(f"fingerprint mismatch: approvals name {', '.join(olds)}, this proposal is {fp[:12]}")
+
+    if after_approval and mine is not None:  # TA review gap 9: the pre-action check needs lookups taken after the yes
+        for it in reviewed:
+            lk = lookups.get(it["key"])
+            if items[it["key"]]["verdict"] == APPROVE and parse_ts(lk["at"]) < parse_ts(mine["at"]):
+                items[it["key"]] = {"verdict": DEFER, "reason": f"liveness unverified: lookup at {lk['at']} is before the approval at {mine['at']}"}
 
     item_verdicts = [x["verdict"] for x in items.values()]
     deferred = sum(1 for v in item_verdicts if v == DEFER) + len(proposal.get("deferred_overflow", []))
