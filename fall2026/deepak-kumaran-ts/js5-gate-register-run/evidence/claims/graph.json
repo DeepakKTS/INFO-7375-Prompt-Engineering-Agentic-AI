@@ -186,14 +186,7 @@
    "why": ""
   },
   {
-   "line": 28,
-   "claim": "Every shortlisted job is live and worth applying to.",
-   "records": [],
-   "status": "UNSUPPORTED",
-   "why": "no evidence marker"
-  },
-  {
-   "line": 32,
+   "line": 31,
    "claim": "A SEEDED copy of the proposal with one title changed has fingerprint a17e0291fdbf39b0d51091f943112b24becff8ab40ec7192fc7e7d58494a7af2",
    "records": [
     {
@@ -206,7 +199,7 @@
    "why": ""
   },
   {
-   "line": 33,
+   "line": 32,
    "claim": "The gate refused Deepak's old approval for it",
    "records": [
     {
@@ -224,7 +217,7 @@
    "why": ""
   },
   {
-   "line": 37,
+   "line": 36,
    "claim": "The agent skipped 7 of 10 real items it evaluated, a skip rate of 0.7",
    "records": [
     {
@@ -247,7 +240,7 @@
    "why": ""
   },
   {
-   "line": 38,
+   "line": 37,
    "claim": "Both dead postings were refused on a fresh HTTP 404",
    "records": [
     {
@@ -265,7 +258,7 @@
    "why": ""
   },
   {
-   "line": 39,
+   "line": 38,
    "claim": "Both location items were refused by the location at the source",
    "records": [
     {
@@ -283,7 +276,7 @@
    "why": ""
   },
   {
-   "line": 40,
+   "line": 39,
    "claim": "Both authorization items were escalated on their exact quote",
    "records": [
     {
@@ -301,7 +294,7 @@
    "why": ""
   },
   {
-   "line": 41,
+   "line": 40,
    "claim": "The keyword-only item greenhouse:stripe:8346831 was skipped only because it has closed: filter v1 still keeps it, so the agent did not catch the keyword-only match",
    "records": [
     {
@@ -319,7 +312,7 @@
    "why": ""
   },
   {
-   "line": 42,
+   "line": 41,
    "claim": "The 3 day-3 keeps were approvable",
    "records": [
     {
@@ -342,7 +335,7 @@
    "why": ""
   },
   {
-   "line": 43,
+   "line": 42,
    "claim": "Deepak's adversarial item (SEEDED, keywords only in a company sentence) was skipped, 1 of 1, by the filter's role-word gate",
    "records": [
     {
@@ -360,7 +353,7 @@
    "why": ""
   },
   {
-   "line": 44,
+   "line": 43,
    "claim": "Counting the SEEDED item in the denominator, the agent skipped 8 of 11",
    "records": [
     {
@@ -378,7 +371,7 @@
    "why": ""
   },
   {
-   "line": 48,
+   "line": 47,
    "claim": "After approval, a SEEDED closure of greenhouse:stripe:8243617 (a real 404 body) was caught by the fresh lookup: the gate returned REFUSE",
    "records": [
     {
@@ -396,7 +389,7 @@
    "why": ""
   },
   {
-   "line": 49,
+   "line": 48,
    "claim": "No item was approved for action after the closure",
    "records": [
     {
@@ -409,7 +402,7 @@
    "why": ""
   },
   {
-   "line": 50,
+   "line": 49,
    "claim": "The recovery proposal (2 items) has fingerprint b544c509cf4700ce9b1636cb31dcee1bff249499e016deb25545f71ba0cc1f22 and the old approval is refused for it",
    "records": [
     {
@@ -427,7 +420,7 @@
    "why": ""
   },
   {
-   "line": 51,
+   "line": 50,
    "claim": "Deepak reviewed the recovery and accepted it",
    "records": [
     {
@@ -440,7 +433,7 @@
    "why": ""
   },
   {
-   "line": 55,
+   "line": 54,
    "claim": "The full test suite passed: 874 tests",
    "records": [
     {
@@ -453,7 +446,7 @@
    "why": ""
   },
   {
-   "line": 56,
+   "line": 55,
    "claim": "The mutation check patched 9 wrong versions of the gate into a copy and every one was caught",
    "records": [
     {
@@ -466,7 +459,7 @@
    "why": ""
   },
   {
-   "line": 57,
+   "line": 56,
    "claim": "The JS4 card-network false positive was fixed test-first: red in commit 81e0860, green in commit afe6335",
    "records": [
     {
@@ -484,7 +477,7 @@
    "why": ""
   },
   {
-   "line": 58,
+   "line": 57,
    "claim": "The email scan found 0 addresses outside @example.com in 98 derived files",
    "records": [
     {
@@ -497,7 +490,7 @@
    "why": ""
   },
   {
-   "line": 62,
+   "line": 61,
    "claim": "JS3's reject audit put filter v1's miss rate among rejects at 14.7% to 49.4% (9 of 30 judged relevant), so the 3 keeps are a strict subset of what I might want",
    "records": [
     {
@@ -515,7 +508,7 @@
    "why": ""
   },
   {
-   "line": 63,
+   "line": 62,
    "claim": "JS4 left 86 of 102 disappeared postings unverified because of the lookup budget",
    "records": [
     {
