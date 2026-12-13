@@ -70,6 +70,11 @@ def _main_js2(argv, opener, now, clock, sleep, approver):
         except Exception as e:
             print(f"jobwatch: replay failed: {type(e).__name__}: {e}", file=sys.stderr)
             return OTHER
+    from jobwatch.gate import PAUSE_FILE, paused
+
+    if paused():  # JS5 REGISTER.md Owners: checked before any fetch
+        print(f"jobwatch: PAUSED: {PAUSE_FILE} exists; nothing fetched", file=sys.stderr)
+        return 5
     from jobwatch.loop import run_loop
 
     kw = {}
@@ -152,7 +157,12 @@ def main(argv=None, *, opener=None, anthropic_client=None, now=None, clock=None,
     argv = list(sys.argv[1:] if argv is None else argv)
     from jobwatch.js3cli import JS3_COMMANDS
     from jobwatch.js4cli import JS4_COMMANDS
+    from jobwatch.js5cli import JS5_COMMANDS
 
+    if argv and argv[0] in JS5_COMMANDS:
+        from jobwatch import js5cli
+
+        return js5cli.main(argv, transport=opener)
     if argv and argv[0] in JS4_COMMANDS:
         from jobwatch import js4cli
 
