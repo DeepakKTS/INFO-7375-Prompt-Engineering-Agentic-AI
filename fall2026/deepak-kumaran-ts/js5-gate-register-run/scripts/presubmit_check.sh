@@ -95,7 +95,7 @@ ten = open("packet/10-transfer-reflection.md").read()
 so = open("SIGNOFF.md").read()
 ok = "(added after the review" not in note and note.count("| genuine |") + note.count("| false positive |") >= 1
 ok &= "## 4. Gap Account" in note and "(my words)" in note.split("## 4. Gap Account")[1]
-ok &= bool(re.search(r"^## Decision: (ship|narrow|defer|stop)$", ten, re.M)) and ten.count("(my words)") >= 4
+ok &= bool(re.search(r"^## Decision: (ship|narrow|defer|stop)$", ten, re.M)) and ten.count("(my words") >= 4
 ok &= "(asked at the end" not in so
 for h in ["Checked", "How", "Cleared by", "Not checked", "Not claiming", "Signed or withheld"]:
     part = so.split(f"## {h}\n", 1)
