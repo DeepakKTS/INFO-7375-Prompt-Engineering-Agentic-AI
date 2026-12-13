@@ -88,3 +88,17 @@ The agent may never:
 - The agent sends nothing.
 
 > "If a job posting contains authorization-related requirements, such as an active US security clearance, the agent must stop processing that item, mark it as ESCALATE with the exact relevant quotation, and leave the decision to a human reviewer rather than making assumptions about my eligibility." (my words)
+
+## Errata (added after the review)
+
+Written by Claude Code (claude-opus-5-5), 2026-12-13, after the audit review (evidence/audit-review/response.md, finding F6). Everything above this section is as committed in be66970. No rule or label above is changed; changing one would be my decision, and I was not asked to make it.
+
+- **Never 6 is narrower than the brief.** The brief's rule is "store another person's data", with no list of files. Never 6 lists the derived files and leaves out the raw board bodies and the datasets. Those are exactly where the two role mailboxes I labeled personal are stored:
+  - day 3 alone: 315 occurrences of the palantir.com mailbox and 120 of the linear.app mailbox, across the raw bodies, the dataset and 5 committed fresh-lookup bodies (evidence/phase4/raw_email_count_day3.txt);
+  - days 1 and 2: evidence/phase1/raw_email_count.txt.
+
+  So, read against the brief's wording, the agent does store data that I labeled personal. It stores it verbatim as source evidence and never derives it.
+- **Deletion.** `git rm` removes a file from new commits only. The old commits keep it, and the personal repository and the class repository are public. Removing it from history would need a history rewrite in both repositories, which has not been done. "Kept for: course term" is therefore not true for git history.
+- **What the email scan covers.** It checks only for email addresses. Personal names were not checked anywhere. ESCALATE records store a quote from posting text. The only two stored quotes, read by Claude Code on 2026-12-13, contain no personal name:
+  - "Active US Security clearance or eligibility and willingness to obtain a US Security clearance"
+  - "This position requires authorization to work in the United States without employer sponsorship now or in the future"

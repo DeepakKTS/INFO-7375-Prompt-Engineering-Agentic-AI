@@ -18,6 +18,12 @@ Each source is labeled, with where it is kept, for how long, and how it is delet
 - Nothing about a person is derived into state, notes, proposals, approvals, evaluation, reports or this packet.
 - The email scan checks this: [scan output](../evidence/phase4/email_scan.txt) "0 address(es) outside @example.com".
 - Not checked: personal names without an email inside posting text.
+- Limits stated after the review:
+  - The raw bodies, the datasets and some fresh-lookup bodies do store the two role mailboxes that I labeled personal, verbatim.
+  - Never 6 lists only the derived files.
+  - `git rm` does not remove anything from git history.
+
+  See [REGISTER errata](../REGISTER.md#errata-added-after-the-review) "So, read against the brief's wording, the agent does store data that I labeled personal".
 
 **Earlier boundary work reused.**
 - JS2's permission policy is the code every request and every file write passes through: [JS2 POLICY.md](https://github.com/DeepakKTS/INFO-7375-Prompt-Engineering-Agentic-AI/blob/b2ac5333102cafb5d72cf5f297715d326801dcf5/fall2026/deepak-kumaran-ts/js2-loop-tools-diff/POLICY.md) "every tool in jobwatch/tools.py calls policy.check() before it touches the network or disk".
