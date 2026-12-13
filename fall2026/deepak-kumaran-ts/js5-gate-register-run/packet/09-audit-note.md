@@ -42,7 +42,7 @@ Note: my sentence speaks of rejecting concerns, but I rejected none; all 12 were
 
 | Finding | My judgment | What was done (commit) |
 |---|---|---|
-| F1 audit note, Gap Account, decision and transfer missing | genuine | Not a code fix. They are my parts, filled after the review: this note's sections 2 to 4, the decision in REPORT.md, and packet/10. |
+| F1 audit note, Gap Account, decision and transfer missing | genuine | Not a code fix. They are my parts, filled after the review: this note's sections 2 to 4, and the decision and transfer reflection in packet/10. |
 | F2 approval written by the AI, nothing ties it to me | genuine | Committed log of how each clearance was collected: the question shown, my answer and the recheck (9f91651). It is still not authentication; see SIGNOFF.md. |
 | F3 controlled failure seeded, injection point unshown, recovery unreviewed | genuine | Injection point stated; the reason text was written from the prediction; the dropped posting is still live; the recovery review is linked (c456857). |
 | F4 evaluation set built to be skipped | genuine | APPROVAL errata: one keyword-only item, not two; 7 of 10 follows from how the set was built; the fool-the-agent result added (4082415). |
@@ -57,4 +57,6 @@ Note: my sentence speaks of rejecting concerns, but I rejected none; all 12 were
 
 ## 4. Gap Account
 
-(added after the review, in my words)
+What a reviewer of this kind, a documentation-only Claude session, could never reach:
+
+"A documentation-only reviewer could never independently verify that the code actually behaves as described, reproduce the test results, confirm that I personally read each posting, validate whether live sources still behave as captured, or assess knowledge and observations that I had but never recorded in the submitted documents." (my words)

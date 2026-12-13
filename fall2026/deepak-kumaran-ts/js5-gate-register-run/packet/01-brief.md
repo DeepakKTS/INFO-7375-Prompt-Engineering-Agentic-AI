@@ -22,4 +22,4 @@ Part of the Chapter 15 packet (Job-Search Agent 5, Deepak Kumaran T S). Written 
 - For Riley, an authorization question sent to career services could not get an answer. The ESCALATE rule is designed for a real user, who would take the question there themselves.
 - No run in this project used my own role words or locations. So the results say nothing direct about how the agent would do on my own search.
 
-**The question this packet answers.** Would I rely on this agent for my own search tomorrow? The answer is in [the transfer reflection](10-transfer-reflection.md) "Transfer reflection".
+**The question this packet answers.** Would I rely on this agent for my own search tomorrow? My answer is narrow: [the transfer reflection](10-transfer-reflection.md) "Use it only as a liveness-checked first pass".
