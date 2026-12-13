@@ -4,7 +4,7 @@ Command: git archive 0791f57:fall2026/deepak-kumaran-ts/js4-plan-evidence-memory
 
 ## What and why
 - runs/20261206T190004Z: day 2, a real collection run from JS4 (day 1 runs/20261125T200226Z came in at Phase 0c because a test reads it)
-- data: the JS3/JS4 datasets of days 1 and 2
+- data: the JS3 and JS4 datasets of days 1 and 2
 - state/seen.json, notes/notes.json: the JS4 versioned memory and notes
 - evidence/memory, evidence/checks, evidence/workers: JS4 evidence that the JS5 packet links to (two-day diff, check outputs, premortem)
 

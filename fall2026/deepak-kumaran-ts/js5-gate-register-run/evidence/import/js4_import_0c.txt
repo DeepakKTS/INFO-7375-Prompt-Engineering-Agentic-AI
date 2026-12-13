@@ -5,7 +5,7 @@ Command: git archive 0791f57:fall2026/deepak-kumaran-ts/js4-plan-evidence-memory
 ## Why each path (the files the JS4 tests read)
 - jobwatch tests scripts pytest.ini requirements.txt: code, tests, scripts, packaging
 - prompts: copied into tmp by tests/conftest.py; examples, schema: persona and resume schema (ROOT / "examples", ROOT / "schema")
-- config/boards.json config/budgets.json config/js4_budgets.json: tests/js4/js4kit.py, test_js4_liveness_budget.py, test_js4_plan.py (config/README.md is the JS5 starter's, not imported)
+- config/boards.json config/budgets.json config/js4_budgets.json: tests/js4/js4kit.py, tests/js4/test_js4_liveness_budget.py, tests/js4/test_js4_plan.py (config/README.md is the JS5 starter's, not imported)
 - fixtures: fixtures/seeded/* (SEEDED fixtures)
 - labels: labels/heldout.csv and labels/make_split.py
 - evidence/manual: tests/unit/test_rule_and_validator.py:16
