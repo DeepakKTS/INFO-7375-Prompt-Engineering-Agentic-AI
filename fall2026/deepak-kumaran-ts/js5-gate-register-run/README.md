@@ -88,6 +88,16 @@ To pause everything: create the file config/PAUSE. The loop, lookup, gate and ev
 
     Each was fixed test-first: red in 0e8628c, green in 8b294ca (evidence/phase5/). The real pre-action check then ran with fresh lookups (d6f6edc, evidence/phase5/pre_action_fresh.txt).
 
+    The second review found six more holes:
+    - an unknown recorded verdict passed through;
+    - a proposal could raise the budget above 5;
+    - expiry was not bounded;
+    - items outside the scope, or from another run, were accepted;
+    - lookups dated in the future were trusted;
+    - a malformed record crashed the gate.
+
+    These were fixed test-first too (red 9ad3d24, green c6d98fe), and the mutation check grew to 17 wrong versions.
+
 ## Contents
 - APPROVAL.md: what a yes means (proposal, predicate, fingerprint, verdicts, evaluation set, attention budget), plus errata after the review.
 - REGISTER.md: data, owners and pause, never-list, people and consent, deferral case, plus errata.

@@ -46,4 +46,6 @@ Claude Code note on item 7: the two role mailboxes are in git history. They are 
 
 ## Signed or withheld
 
-(asked at the end, after the independent TA audits)
+"Signed: Deepak Kumaran T S, 2026-12-13. I sign only for what Checked and How state, within the limits in Not checked and Not claiming." (chosen from options drafted by Claude Code, after both TA reviews)
+
+Claude Code note: the question I answered said 6 gate defects had been fixed test-first. The record shows 9: three after TA review 1 (red 0e8628c, green 8b294ca) and six after TA review 2 (red 9ad3d24, green c6d98fe).
