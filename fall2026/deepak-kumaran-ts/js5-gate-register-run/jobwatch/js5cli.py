@@ -178,7 +178,7 @@ def cmd_gate(args, tools):
     proposal = _json(tools, args.proposal)
     pid = _pid(args.proposal)
     if args.fresh:
-        lk_path, lookups = do_lookups(tools, proposal, pid)
+        lk_path, lookups = do_lookups(tools, proposal, pid, at=args.now)  # one clock for the lookups and the gate
     else:
         lk_path, lookups = args.lookups, _json(tools, args.lookups)["lookups"]
     doc = _approvals_doc(tools)

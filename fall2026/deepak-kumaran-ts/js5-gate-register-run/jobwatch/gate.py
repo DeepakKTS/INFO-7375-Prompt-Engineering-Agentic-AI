@@ -131,8 +131,13 @@ class Verdict:
 
 
 # --- the per-item check (independent of the producer: a fresh lookup at the source) ----------------
-def item_check(item, lookup, proposal, after_approval=False):
+def item_check(item, lookup, proposal, after_approval=False, now=None):
     """(verdict, reason) for one reviewed item. `lookup` is the fresh lookup record or None."""
+    scope = proposal["scope"]
+    if item.get("board") not in scope.get("boards", []):  # TA review 2: the scope binds the items too
+        return REFUSE, f"board {item.get('board')!r} is outside the proposal's scope"
+    if scope.get("source_run") and item.get("run_id") != scope["source_run"]:
+        return REFUSE, f"item from another collection run ({item.get('run_id')}, scope says {scope['source_run']})"
     if item.get("auth_quote"):
         return ESCALATE, f"authorization text {item['auth_quote']!r}: goes to university career services (a human); the agent sends nothing"
     if lookup is None:
@@ -144,6 +149,8 @@ def item_check(item, lookup, proposal, after_approval=False):
     if status != 200:
         return DEFER, f"liveness unverified: fresh lookup gave {lookup.get('error') or 'HTTP ' + str(status)}"
     at = parse_ts(lookup["at"])
+    if now is not None and at > now:  # TA review 2: a lookup dated in the future is not evidence
+        return DEFER, f"liveness unverified: lookup at {lookup['at']} is later than now"
     if at < parse_ts(proposal["created_at"]) or at >= parse_ts(proposal["expires_at"]):
         return DEFER, f"liveness unverified: lookup at {lookup['at']} is outside the proposal window"
     for f in ("title", "location"):
@@ -156,6 +163,8 @@ def item_check(item, lookup, proposal, after_approval=False):
 def approval_problems(a, proposal, fp, now, approvers, revocations, next_run_started_at):
     """Reasons why approval record `a` (whose fingerprint equals fp) does not count."""
     problems = []
+    if a.get("verdict") not in VERDICTS:  # TA review 2
+        problems.append(f"unknown verdict {a.get('verdict')!r}")
     if a.get("approver") not in approvers:
         problems.append(f"approver {a.get('approver')!r} is not allowed (config/approvers.json)")
     if now >= parse_ts(proposal["expires_at"]):
@@ -183,9 +192,13 @@ def same_run(scope_a, scope_b):
 def decide(proposal, approvals, lookups, now, approvers, budget=ATTENTION_BUDGET, revocations=(),
            next_run_started_at=None, after_approval=False):
     now = parse_ts(now) if isinstance(now, str) else now
+    budget = min(budget, ATTENTION_BUDGET)  # TA review 2: a proposal cannot raise the budget of 5
     fp = fingerprint(proposal)
     reasons, items = [], {}
     proposal_refusals = []
+    span = parse_ts(proposal["expires_at"]) - parse_ts(proposal["created_at"])
+    if span > timedelta(hours=EXPIRY_HOURS):  # TA review 2: the gate bounds the expiry itself
+        proposal_refusals.append(f"expiry {proposal['expires_at']} is more than 48 hours after creation")
     if proposal.get("fingerprint") and proposal["fingerprint"] != fp:
         proposal_refusals.append(f"proposal altered: stored fingerprint {proposal['fingerprint'][:12]} != recomputed {fp[:12]}")
 
@@ -194,20 +207,23 @@ def decide(proposal, approvals, lookups, now, approvers, budget=ATTENTION_BUDGET
     for it in overflow:
         items[it["key"]] = {"verdict": DEFER, "reason": f"over the attention budget ({budget}); deferred to the next review, not approved"}
     for it in reviewed:
-        v, why = item_check(it, lookups.get(it["key"]), proposal, after_approval=after_approval)
+        v, why = item_check(it, lookups.get(it["key"]), proposal, after_approval=after_approval, now=now)
         items[it["key"]] = {"verdict": v, "reason": why}
 
     matching = [a for a in approvals if a.get("fingerprint") == fp]
     valid, mine = [], None
     for a in matching:
-        problems = approval_problems(a, proposal, fp, now, approvers, revocations, next_run_started_at)
+        try:
+            problems = approval_problems(a, proposal, fp, now, approvers, revocations, next_run_started_at)
+        except (KeyError, TypeError, ValueError) as e:  # TA review 2: a malformed record is refused, not a crash
+            problems = [f"malformed approval record ({type(e).__name__}: {e})"]
         if problems:
             proposal_refusals.extend(f"approval at {a.get('at')} by {a.get('approver')!r}: {p}" for p in problems)
         else:
             valid.append(a)
     if valid:
         mine = max(valid, key=lambda a: parse_ts(a["at"]))
-        proposal_refusals = [r for r in proposal_refusals if r.startswith("proposal altered")]
+        proposal_refusals = [r for r in proposal_refusals if not r.startswith("approval at ")]
     # TA review gap 7: only an approval for a shortlist of the same collection run can be a fingerprint mismatch.
     # An approval for another run's proposal is simply not an approval of this one (no approval yet).
     related = [a for a in approvals if same_run(a.get("scope") or {}, proposal["scope"])]
