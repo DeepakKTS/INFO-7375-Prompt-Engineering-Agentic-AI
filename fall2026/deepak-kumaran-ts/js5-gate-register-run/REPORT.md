@@ -54,7 +54,7 @@
 - The full test suite passed: 874 tests [evidence: evidence/phase4/pytest_full.txt "874 passed"]
 - The mutation check patched 9 wrong versions of the gate into a copy and every one was caught [evidence: evidence/mutants/mutation_check.txt "mutation_check: every wrong version caught"]
 - The JS4 card-network false positive was fixed test-first: red in commit 81e0860, green in commit afe6335 [evidence: commit 81e0860] [evidence: commit afe6335]
-- The email scan found 0 addresses outside @example.com in 98 derived files [evidence: evidence/phase4/email_scan.txt "98 derived files, 0 address(es)"]
+- The email scan found 0 addresses outside @example.com in the derived files (the file count is in the record and grows as files are added) [evidence: evidence/phase4/email_scan.txt "0 address(es) outside @example.com"]
 
 ## Carried from earlier work
 

@@ -75,7 +75,7 @@ sys.exit(0 if rate >= 0.5 or "shortfall" in open("REPORT.md").read() else 1)
 EOF
 
 # 6. The claim tool reports no UNSUPPORTED claim
-if "$PY" -B scripts/claims_check.py REPORT.md >"$TMP/claims.txt" 2>&1 && grep -q ' 0 UNSUPPORTED' "$TMP/claims.txt"; then good "$(tail -1 "$TMP/claims.txt")"
+if "$PY" -B scripts/claims_check.py REPORT.md --write >"$TMP/claims.txt" 2>&1 && grep -q ' 0 UNSUPPORTED' "$TMP/claims.txt"; then good "$(tail -1 "$TMP/claims.txt")"
 else bad "claims_check: $(tail -1 "$TMP/claims.txt")"; fi
 
 # 7. The link checker passes

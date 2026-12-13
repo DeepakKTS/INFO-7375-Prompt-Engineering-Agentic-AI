@@ -478,10 +478,10 @@
   },
   {
    "line": 57,
-   "claim": "The email scan found 0 addresses outside @example.com in 98 derived files",
+   "claim": "The email scan found 0 addresses outside @example.com in the derived files (the file count is in the record and grows as files are added)",
    "records": [
     {
-     "marker": "evidence/phase4/email_scan.txt \"98 derived files, 0 address(es)\"",
+     "marker": "evidence/phase4/email_scan.txt \"0 address(es) outside @example.com\"",
      "ok": true,
      "detail": "evidence/phase4/email_scan.txt contains the phrase"
     }

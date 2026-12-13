@@ -41,7 +41,7 @@ How it works:
 | 28 | REPORT.md:54 | The full test suite passed: 874 tests | evidence/phase4/pytest_full.txt "874 passed" | SUPPORTED |
 | 29 | REPORT.md:55 | The mutation check patched 9 wrong versions of the gate into a copy and every one was caught | evidence/mutants/mutation_check.txt "mutation_check: every wrong version caught" | SUPPORTED |
 | 30 | REPORT.md:56 | The JS4 card-network false positive was fixed test-first: red in commit 81e0860, green in commit afe6335 | commit 81e0860<br>commit afe6335 | SUPPORTED |
-| 31 | REPORT.md:57 | The email scan found 0 addresses outside @example.com in 98 derived files | evidence/phase4/email_scan.txt "98 derived files, 0 address(es)" | SUPPORTED |
+| 31 | REPORT.md:57 | The email scan found 0 addresses outside @example.com in the derived files (the file count is in the record and grows as files are added) | evidence/phase4/email_scan.txt "0 address(es) outside @example.com" | SUPPORTED |
 | 32 | REPORT.md:61 | JS3's reject audit put filter v1's miss rate among rejects at 14.7% to 49.4% (9 of 30 judged relevant), so the 3 keeps are a strict subset of what I might want | git 25da6f5:fall2026/deepak-kumaran-ts/js3-filter-tool-score/AUDIT.md "14.7% to 49.4%"<br>git 25da6f5:fall2026/deepak-kumaran-ts/js3-filter-tool-score/AUDIT.md "9 of 30 random rejects were judged relevant" | SUPPORTED |
 | 33 | REPORT.md:62 | JS4 left 86 of 102 disappeared postings unverified because of the lookup budget | runs/20261206T190004Z/js4/liveness.json "unverified (budget)"<br>evidence/memory/two_day_diff.txt "102" | SUPPORTED |
 <!-- /table -->
