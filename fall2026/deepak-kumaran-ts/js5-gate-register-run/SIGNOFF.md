@@ -6,9 +6,11 @@ Filled only from Deepak's AskUserQuestion answers, with provenance. Withholding 
 
 "I personally reviewed the day-3 proposal and its reported results, considered the filtering miss-rate estimates and evaluation findings, reviewed the controlled-failure recovery, assessed the 12 audit findings, and evaluated whether the documented checks justified narrowing the agent's use. I based my sign-off on the evidence presented and did not claim to independently rerun tests or verify outputs I had not personally opened." (my words)
 
+"My own test: tests/js5/test_deepak_gate.py, from my description, code by Claude Code, red before the gate code." (chosen from options drafted by Claude Code; commit 1774de8, before the gate code in 52dbb42)
+
 ## How
 
-(asked at the end, after the independent TA audits)
+"By reviewing what Claude Code showed me in AskUserQuestion (titles, locations, URLs, fresh-lookup statuses, quotes) and the committed outputs it cited. The tests were written by Claude Code; one, tests/js5/test_deepak_gate.py, from my own description. I did not rerun the tests myself." (chosen from options drafted by Claude Code)
 
 ## Cleared by
 
@@ -31,6 +33,10 @@ The following, in my words (typed as one paragraph; one item per line here, word
 5. "An HTTP 200 response was not confirmed to mean that a job posting was still open."
 6. "Most tests and implementation code were written by Claude Code without a fully independent review."
 7. "Role-related mailboxes were not confirmed to be absent from Git history."
+
+8. "I did not read the full text of each posting; I approved from the title, location, URL, lookup status and quotes shown." (chosen from options drafted by Claude Code, asked after TA review 1)
+
+Claude Code note on item 8: APPROVAL.md section 6 assumed a full reading of each posting at review time. On day 3 that did not happen (APPROVAL.md, Errata).
 
 Claude Code note on item 7: the two role mailboxes are in git history. They are inside the committed raw board bodies (evidence/phase1/raw_email_count.txt, evidence/phase4/raw_email_count_day3.txt; REGISTER.md, Errata).
 
