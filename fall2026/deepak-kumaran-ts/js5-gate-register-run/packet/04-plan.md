@@ -1,8 +1,8 @@
 # 04 Plan
 
-Part of the Chapter 15 packet (Job-Search Agent 5, Deepak Kumaran T S). Written by Claude Code (claude-opus-5-5), 2026-12-13, from committed files. Every link carries the phrase it relies on, and scripts/link_check.py opened each target and found the phrase (result in [LINKS.md](LINKS.md) "every link in the packet, opened and checked").
+Part of the Chapter 15 packet (Job-Search Agent 5, Deepak Kumaran T S). Written by Claude Code (claude-opus-5-5), 2026-12-13, from committed files. Every link carries a quoted phrase, and scripts/link_check.py opened each target and found that phrase there (result in packet/LINKS.md). A pass shows the phrase is at the target. It does not by itself show that the sentence beside the link is true.
 
-**The base plan.** The search run's plan is JS4's, reviewed twice and imported unchanged: [PLAN.md](../PLAN.md#1-steps) "1. Steps". Its stop conditions and refusal paths still hold: [PLAN.md](../PLAN.md#4-stop-conditions-and-refusal-paths) "4. Stop conditions and refusal paths".
+**The base plan.** The search run's plan is JS4's, reviewed twice and imported unchanged: PLAN.md is in the byte-identical import ([import record](../evidence/import/js4_import_0c.txt) "files compared: 201; differing: 0"). Its stop conditions were not edited and still govern the collection step. For example, a failed board is recorded as FAILED with its reason, and the deliberate 404 board is named there as the expected case: [PLAN.md](../PLAN.md#4-stop-conditions-and-refusal-paths) "(404) is the deliberate case". Day 3 ended INCOMPLETE (exit 3) under that rule.
 
 **What JS5 added after the plan's step S10.** The new steps, in the order they ran on 2026-12-13 (commits in [REPORT.md](../REPORT.md) "the supervised run of 2026-12-13"):
 1. collect: `loop`, exit 3 (INCOMPLETE because of the deliberate 404 board);

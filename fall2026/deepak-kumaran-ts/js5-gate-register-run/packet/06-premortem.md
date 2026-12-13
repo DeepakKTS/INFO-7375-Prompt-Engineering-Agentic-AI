@@ -1,6 +1,6 @@
 # 06 Premortem
 
-Part of the Chapter 15 packet (Job-Search Agent 5, Deepak Kumaran T S). Written by Claude Code (claude-opus-5-5), 2026-12-13, from committed files. Every link carries the phrase it relies on, and scripts/link_check.py opened each target and found the phrase (result in [LINKS.md](LINKS.md) "every link in the packet, opened and checked").
+Part of the Chapter 15 packet (Job-Search Agent 5, Deepak Kumaran T S). Written by Claude Code (claude-opus-5-5), 2026-12-13, from committed files. Every link carries a quoted phrase, and scripts/link_check.py opened each target and found that phrase there (result in packet/LINKS.md). A pass shows the phrase is at the target. It does not by itself show that the sentence beside the link is true.
 
 **JS5's premortem** is the Prediction section of [CONTROLLED_FAILURE.md](../CONTROLLED_FAILURE.md#prediction) "A posting on an approved shortlist is closed by the employer between my approval and the action".
 - It was committed before any gate code and before the trigger (commit be66970).

@@ -1,6 +1,6 @@
 # 08 Artifact
 
-Part of the Chapter 15 packet (Job-Search Agent 5, Deepak Kumaran T S). Written by Claude Code (claude-opus-5-5), 2026-12-13, from committed files. Every link carries the phrase it relies on, and scripts/link_check.py opened each target and found the phrase (result in [LINKS.md](LINKS.md) "every link in the packet, opened and checked").
+Part of the Chapter 15 packet (Job-Search Agent 5, Deepak Kumaran T S). Written by Claude Code (claude-opus-5-5), 2026-12-13, from committed files. Every link carries a quoted phrase, and scripts/link_check.py opened each target and found that phrase there (result in packet/LINKS.md). A pass shows the phrase is at the target. It does not by itself show that the sentence beside the link is true.
 
 **The artifact** is the day-3 shortlist I approved: [proposal](../proposals/20261213T205808Z-v1.json) "Machine Learning Engineer, Transaction Risk".
 - greenhouse:stripe:8187574, Machine Learning Engineer, Transaction Risk, Seattle and New York City;
