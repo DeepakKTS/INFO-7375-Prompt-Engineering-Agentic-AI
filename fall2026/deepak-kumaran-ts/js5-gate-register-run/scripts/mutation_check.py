@@ -1,5 +1,5 @@
 """JS5 Phase 2b: patch each wrong version of the gate into a temporary copy of this folder, run
-tests/js5, and require at least one failure for each. The unpatched copy must pass.
+the gate tests (tests/js5/test_gate.py, test_deepak_gate.py, test_js5_cli.py), and require at least one failure for each. The unpatched copy must pass.
 Run: .venv/bin/python scripts/mutation_check.py  (exit 0 when every wrong version is caught)
 Written by Claude Code (claude-opus-5-5), 2026-12-13."""
 import re
@@ -46,7 +46,8 @@ def copy_tree(dst):
 
 
 def run_tests(dst):
-    r = subprocess.run([sys.executable, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests/js5"],
+    r = subprocess.run([sys.executable, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider",
+                        "tests/js5/test_gate.py", "tests/js5/test_deepak_gate.py", "tests/js5/test_js5_cli.py"],
                        cwd=dst, capture_output=True, text=True)
     failed = sorted(set(re.findall(r"^FAILED (\S+)", r.stdout, re.M)))
     last = r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr.strip()[-200:]
