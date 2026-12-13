@@ -88,7 +88,7 @@ rev="$(first_commit evidence/audit-review/response.json)"; rev="${rev%% *}"
 before "$pred" "$rev" && good "audit predictions ${pred:0:7} committed before the review ${rev:0:7}" || bad "audit predictions do not precede the review"
 
 # 9. The audit judgments, Gap Account, decision and sign-off are filled
-"$PY" - <<'EOF' && good "audit judgments, Gap Account, decision, transfer and sign-off filled" || bad "a part of Deepak's is not filled"
+"$PY" - <<'EOF' && good "audit judgments, Gap Account, decision, transfer, sign-off and every Frictional entry filled" || bad "a part of Deepak's is not filled"
 import re, sys
 note = open("packet/09-audit-note.md").read()
 ten = open("packet/10-transfer-reflection.md").read()
@@ -100,6 +100,9 @@ ok &= "(asked at the end" not in so
 for h in ["Checked", "How", "Cleared by", "Not checked", "Not claiming", "Signed or withheld"]:
     part = so.split(f"## {h}\n", 1)
     ok &= len(part) == 2 and part[1].split("\n## ", 1)[0].strip() != ""
+fr = open("FRICTIONAL.md").read()
+for ph in ["### Phase 0", "### Phase 1", "### Phase 2", "### Phases 3 to 6"]:
+    ok &= ph in fr and "(my words)" in fr.split(ph, 1)[1].split("\n### ", 1)[0]
 sys.exit(0 if ok else 1)
 EOF
 
