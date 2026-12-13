@@ -2,7 +2,7 @@
 
 Part of the Chapter 15 packet (Job-Search Agent 5, Deepak Kumaran T S). Written by Claude Code (claude-opus-5-5), 2026-12-13, from committed files. Every link carries a quoted phrase, and scripts/link_check.py opened each target and found that phrase there (result in packet/LINKS.md). A pass shows the phrase is at the target. It does not by itself show that the sentence beside the link is true.
 
-**What the agent is for.** It watches six public job boards for a fictional persona, Riley Okafor, an entry-to-mid ML or AI engineer in Boston, New York, Seattle or US-remote. It filters the postings, and puts a short shortlist in front of me. **Every action stays mine:** the agent never applies, emails, messages or logs in.
+**What the agent is for.** It watches five real public job boards, plus one deliberately nonexistent board (stripe-js2-nonexistent) kept as a known failure, for a fictional persona, Riley Okafor, an entry-to-mid ML or AI engineer in Boston, New York, Seattle or US-remote. It filters the postings, and puts a short shortlist in front of me. **Every action stays mine:** the agent never applies, emails, messages or logs in.
 
 **What JS5 adds.**
 - A gate in front of the shortlist: a yes is bound to the exact proposal, its scope and an expiry. See [APPROVAL.md](../APPROVAL.md) "what a yes means".

@@ -8,7 +8,7 @@ Part of the Chapter 15 packet (Job-Search Agent 5, Deepak Kumaran T S). Written 
 1. collect: `loop`, exit 3 (INCOMPLETE because of the deliberate 404 board);
 2. `dataset`, then `filter --version v1`;
 3. `propose`: 3 items, fingerprint;
-4. `lookup`: fresh GETs at each item's own endpoint;
+4. `lookup`: fresh GETs at each item's own endpoint (all 3 day-3 items were Greenhouse or Lever);
 5. my decision at the gate, recorded with `approve`;
 6. `gate`, the pre-action check: approval predicate plus fresh lookups.
 

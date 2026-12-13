@@ -144,3 +144,8 @@ Written by Claude Code (claude-opus-5-5), 2026-12-13, after the audit review (ev
 - The 102 gone candidates in evidence/memory/two_day_diff.txt are between day 1 (runs/20261125T200226Z) and day 2 (runs/20261206T190004Z). Those runs are 11 days apart, so the number says nothing about how much changes within 48 hours.
 - Also, "gone from the lists" is not the same as closed. JS4 left 86 gone candidates "unverified (budget)" (runs/20261206T190004Z/js4/liveness.json).
 - So 48 hours is a chosen limit, not one derived from data. In practice the binding rule is the other one: the next collection run ends the approval.
+
+**F8: what an approval covers.**
+- Predicate 4 says a fresh lookup is "a new GET to the posting's own endpoint". That holds only for Greenhouse and Lever. For Ashby items, the gate makes a new fetch of the board list (jobwatch/gate.py `lookup_url`), which checks whether the posting is still listed. That is a weaker check.
+- The scope names six boards, but stripe-js2-nonexistent is a deliberate 404. So real coverage is five boards.
+- All three committed collection runs (runs/*/summary.json) ended INCOMPLETE (exit 3), each only because of that board, and the approval predicate does not require a complete run. An approval can therefore cover a shortlist from a run in which a real board also failed. On day 3, every real board was OK (runs/20261213T205808Z/summary.json).
