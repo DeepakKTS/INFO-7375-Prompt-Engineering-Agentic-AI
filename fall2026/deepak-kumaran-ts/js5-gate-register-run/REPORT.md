@@ -25,7 +25,6 @@
 - The fresh lookup for lever:palantir:636fc05c-d348-4a06-be51-597cb9e07488 returned HTTP 200 [evidence: proposals/20261213T205808Z-v1/lookups-20261213T205832Z.json#/lookups/lever:palantir:636fc05c-d348-4a06-be51-597cb9e07488/status = 200]
 - Deepak recorded APPROVE for this proposal, with his reason verbatim [evidence: approvals/approvals.json#/records/0/verdict = APPROVE] [evidence: approvals/approvals.json#/records/0/approver = Deepak Kumaran T S]
 - The gate then returned APPROVE with 3 approved items [evidence: proposals/20261213T205808Z-v1/gate-after-approval-check.json#/verdict = APPROVE] [evidence: proposals/20261213T205808Z-v1/gate-after-approval-check.json#/deferred_count = 0]
-- Every shortlisted job is live and worth applying to.
 
 ## Fingerprint demonstration (SEEDED)
 
