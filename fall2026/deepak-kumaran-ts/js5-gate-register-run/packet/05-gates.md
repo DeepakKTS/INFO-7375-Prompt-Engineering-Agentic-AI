@@ -17,6 +17,14 @@ Part of the Chapter 15 packet (Job-Search Agent 5, Deepak Kumaran T S). Written 
 - A SEEDED copy with one title changed: "fingerprint mismatch" ([demo](../evidence/phase3/fingerprint_demo.txt) "fingerprints differ: True").
 - The same proposal after a SEEDED closure: [trigger](../evidence/phase3/controlled_failure_trigger.txt) "closed after approval: fresh lookup HTTP 404".
 
+**"Not yet" and "this needs someone else" (added after the review, finding F7).** The day-3 proposal had 3 items against a budget of 5, and filter v1 rejects every authorization posting before the gate. So the real day-3 run returned only APPROVE and REFUSE. To show the other two verdicts, scripts/verdicts_demo.py built two SEEDED proposals from real postings, did real fresh lookups (all HTTP 200) and called the gate with no approval records:
+- DEFER: the 3 real day-3 items with a budget of 2. The third item was [deferred](../evidence/phase4/verdicts_demo.json) "over the attention budget (2); deferred to the next review, not approved", and the approved list stayed empty.
+- ESCALATE: the real day-2 posting lever:palantir:0a838e66 got [ESCALATE](../evidence/phase4/verdicts_demo.json) "goes to university career services (a human); the agent sends nothing", from its clearance text.
+- Unit tests check the same paths: [test_gate.py](../tests/js5/test_gate.py) "def test_queue_over_budget_is_deferred_never_auto_approved" and [test_gate.py](../tests/js5/test_gate.py) "def test_authorization_item_escalates".
+- Limits:
+  - In the real pipeline, ESCALATE is reached only through the evaluation runner, which runs every check on every item. A posting that filter v1 rejects never reaches the gate.
+  - Predicate 5 (the attention budget) counts items. It cannot check that I actually read each posting.
+
 **Proof the gate's tests bite.** Nine wrong versions were patched in, and each was caught: [mutation check](../evidence/mutants/mutation_check.txt) "every wrong version caught".
 
 **Earlier gates reused.**
