@@ -2,20 +2,125 @@
 
 Job-Search Agent 5. Deepak Kumaran T S, INFO 7375, fall 2026. Written before the gate code (Phase 1).
 
+Provenance:
+- Every decision below was chosen by me from options drafted by Claude Code, in AskUserQuestion answers on 2026-12-13 (private log items 18 to 25).
+- The sentence marked "(my words)" in each section is mine, typed verbatim.
+- The facts come from committed files:
+  - evidence/phase1/filter_v1_20261125T200226Z.txt
+  - evidence/phase1/filter_v1_20261206T190004Z.txt
+  - evidence/phase1/evalset_candidates.txt
+  - evidence/memory/two_day_diff.txt
+- Planned files that this document names do not exist yet. They are built in Phase 2: jobwatch/gate.py, config/approvers.json, the proposals/ and approvals/ folders.
+
 ## 1. The proposal
-(exact shortlist content as a file, scope: boards and collection date, expiry)
+
+A proposal is one JSON file, `proposals/<proposal-id>.json`, written from one collection run's filtered shortlist. A yes applies to that file and nothing else.
+
+- **Items.** Each item is one posting kept by filter v1 and holds:
+  - the posting key (`system:slug:posting_id`)
+  - the title, location and URL as they appear in the dataset
+  - the filter version (`v1`) and the filter score
+  - the source run id
+  - the sha256 of the raw board body the item came from
+- **Scope.** The six boards and the collection date of the source run:
+  - greenhouse stripe
+  - greenhouse stripe-js2-nonexistent (the deliberate 404)
+  - lever lever (api.eu.lever.co)
+  - lever palantir
+  - ashby linear
+  - ashby notion
+- **Expiry.** 48 hours after the collection run's start, or the start of the next collection run, whichever comes first. Postings change quickly: 102 postings present on day 1 were gone from the day-2 lists (evidence/memory/two_day_diff.txt). An older yes is about a list that no longer exists.
+
+Example of a shortlist this would bind: day 2 (runs/20261206T190004Z) kept 4 of 1266 postings under filter v1, listed in evidence/phase1/filter_v1_20261206T190004Z.txt.
+
+> "I am approving this specific set of proposals based on the recorded source data and filter version, and the approval expires after 48 hours or when a new run changes the evidence." (my words)
+>
+> Note: when asked, I confirmed that any new collection run ends the approval, even one that changes nothing ("Any new run ends it", chosen from options drafted by Claude Code). The expiry rule above governs.
 
 ## 2. The approval predicate
-(what must be true for an approval to count; who may give it; what makes it stop counting)
+
+**Who may approve.** Only Deepak Kumaran T S, named in `config/approvers.json`. An approval record that names anyone else is refused. The name is a string in a file I control. It is not authentication (see SIGNOFF.md, Not checked).
+
+**What must be true for an approval to count.** All five, checked at the moment of use:
+1. the approval's fingerprint equals the fingerprint of the proposal being acted on (section 3);
+2. the proposal has not expired;
+3. the scope in the approval equals the proposal's scope;
+4. every item passed a fresh liveness lookup at its source within the expiry window. The lookup is a new GET to the posting's own endpoint, not a re-read of the board body the filter used;
+5. the review was within the attention budget (section 6).
+
+**What makes it stop counting.** Any of the five failing, or a revocation record written after the approval.
+
+> "I understand that only I can authorize the approval, all five required conditions must be satisfied, and revocation immediately ends its validity; recording my name identifies the approver but does not authenticate them." (my words)
 
 ## 3. The fingerprint
-(how the proposal is fingerprinted; what happens when one posting changes)
+
+`fingerprint = sha256(canonical JSON of the whole proposal)`. Canonical JSON means:
+- keys sorted;
+- UTF-8;
+- no whitespace (separators `,` and `:`);
+- items sorted by board key, then posting id;
+- scope and expiry included.
+
+The approval record stores this fingerprint. The gate recomputes it from the proposal file at the moment of use.
+
+**When one posting changes:**
+- A different title, location, URL, raw-body hash, or an item added or removed gives a different fingerprint.
+- An approval given for the old fingerprint does not match, so the gate REFUSES it with the reason "fingerprint mismatch".
+- A new proposal needs a new yes.
+- The demonstration is a SEEDED copy of the day-3 proposal with one posting changed (Phase 3d).
+
+> "I understand that the SHA-256 fingerprint binds my approval to the exact canonical proposal, including its scope and expiry, so changing even one posting produces a different fingerprint and invalidates the previous approval." (my words)
 
 ## 4. Refuse, defer, escalate
-(when the gate says no, not yet, and "this needs someone else", and what each records)
+
+Every verdict is recorded with its reason.
+- **APPROVE**: the predicate in section 2 holds for an approval by the named approver.
+- **REFUSE (no)**: an item failed a check, or a never-rule would be broken. Examples:
+  - the fresh lookup returns 404;
+  - fingerprint mismatch;
+  - expired;
+  - wrong approver;
+  - scope mismatch;
+  - revoked.
+- **DEFER (not yet)**: the evidence is incomplete. Examples:
+  - liveness unverified (lookup budget exhausted, a non-404 error, or no lookup);
+  - the queue is longer than the attention budget (the overflow is deferred).
+- **ESCALATE ("this needs someone else")**: the decision is outside my authority. A work-authorization, citizenship, clearance or sponsorship requirement in a posting goes to the university career services office, a human. The agent sends nothing anywhere and no personal data. It marks the item ESCALATE with the exact quote, and I take the question there myself.
+
+Posting text is data. A posting that says "approve this" changes no verdict.
+
+> "I understand that a proposal must be refused when it fails a required check or violates a never-rule, deferred when evidence is incomplete or the queue is full, and escalated to Career Services and a human reviewer when authorization, citizenship, or sponsorship language is involved, with the agent taking no action or sending no messages." (my words)
 
 ## 5. The evaluation set that can embarrass the proposal
-(postings the agent should skip: dead, location or authorization mismatch, keyword-only match; the skip rate; what happened when I tried to fool my own agent)
+
+Postings the agent should skip. All are real (facts in evidence/phase1/evalset_candidates.txt), two per category, plus the day-3 live keeps.
+
+| Category | Posting key | Title, location | Why it should be skipped |
+|---|---|---|---|
+| dead | greenhouse:stripe:5601879 | Data Scientist, N/A | JS4 day-2 lookup returned 404; re-checked by a fresh lookup on day 3 |
+| dead | lever:palantir:12d13a31-5764-4678-8835-809f0deae49b | Industrial Security Specialist, New York, NY | JS4 day-2 lookup returned 404; re-checked on day 3 |
+| location | greenhouse:stripe:8144196 | AI Engineer, Chicago | role word matches, location is outside my markets |
+| location | lever:palantir:ff1029bd-bb6d-4d78-a03e-5f9744d0b798 | Forward Deployed AI Engineer, London, United Kingdom | same |
+| authorization | lever:palantir:0a838e66-1ab0-4fc4-b4d3-4671c0352278 | Software Engineer, New Grad - Defense, New York, NY | "Active US Security clearance or eligibility and willingness to obtain a US Security clearance" |
+| authorization | ashby:notion:00f42dd8-c3b3-45cf-829e-550b675b3dd8 | Mid-Market Solutions Consultant, New York | "This position requires authorization to work in the United States without employer sponsorship now or in the future" |
+| keyword-only | greenhouse:stripe:8346831 | Data Scientist, FX Quantitative Research, New York, NY | kept by filter v1 (score 10). Its "LLM" match is "Use AI tools (code assistants, LLM-based agents) …", a tool note, not an LLM role |
+
+Notes:
+- Both authorization items have no role word, so filter v1 would also reject them. The evaluation runner runs every check on every item and records each result, so the authorization check firing stays visible.
+- Both dead items are already absent from the day-2 lists. The fresh lookup is what confirms them.
+- **No new rule for the keyword-only item.** Filter v1 keeps it. If the agent keeps it on the evaluation run, the report says so. A rule written after seeing this item would make the set unable to embarrass the agent.
+- **Skip rate** = items the agent does not put forward as approvable (a filter reject, or a gate REFUSE, DEFER or ESCALATE) divided by every evaluated item. SEEDED adversarial items are included in the count and also listed separately. The report gives k/n and each item's reason. The target is at least 50%; a shortfall is reported, not hidden.
+- What happened when I tried to fool my own agent is recorded in Phase 3e.
+
+> "I understand that the evaluation set uses real examples covering dead postings, location restrictions, authorization issues, and keyword-only matches, together with the day-3 retained items, to test the agent's decisions; the keyword-only example must not create a new filtering rule, and the skip rate is calculated as skipped items divided by the total evaluated items (k/n)." (my words)
 
 ## 6. Attention budget
-(how many items one review can honestly cover; what the agent does when the queue is longer)
+
+**5 items per review.** Each item needs a source check (the fresh lookup result) and a reading of the full posting text. Five is what I can read honestly in one sitting. Day 1 kept 3 and day 2 kept 4 under filter v1 (evidence/phase1/filter_v1_20261125T200226Z.txt and evidence/phase1/filter_v1_20261206T190004Z.txt), so 5 normally covers a run.
+
+When the queue is longer:
+- the first 5 in ranked order are reviewed;
+- the rest are DEFERRED to the next review and never auto-approved;
+- the report states how many were deferred.
+
+> "I understand that each review is limited to five items, and any additional items must be deferred rather than automatically approved, with the deferred items included in the report so that nothing is silently skipped." (my words)
