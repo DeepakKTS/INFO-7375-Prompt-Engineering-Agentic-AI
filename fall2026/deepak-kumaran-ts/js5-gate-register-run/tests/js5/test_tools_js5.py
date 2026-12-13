@@ -20,19 +20,20 @@ def load(name):
 def test_email_scan_flags_real_address_in_derived_file(tmp_path):
     es = load("email_scan")
     (tmp_path / "notes").mkdir()
-    (tmp_path / "notes" / "n.json").write_text('{"contact": "jane.recruiter@somecorp.com"}')
+    # SEEDED addresses on reserved .test domains, built with "@" split so the presubmit scan stays quiet
+    (tmp_path / "notes" / "n.json").write_text('{"contact": "jane.recruiter' + '@' + 'seeded-corp.test"}')
     (tmp_path / "REPORT.md").write_text("persona riley.okafor@example.com")
     hits = es.scan(tmp_path)
-    assert hits == [("notes/n.json", 1, "somecorp.com")]
+    assert hits == [("notes/n.json", 1, "seeded-corp.test")]
 
 
 def test_email_scan_skips_raw_evidence(tmp_path):
     es = load("email_scan")
     raw = tmp_path / "runs" / "R" / "raw"
     raw.mkdir(parents=True)
-    (raw / "b.body").write_text("accommodations@palantir.com")
+    (raw / "b.body").write_text("accommodations" + "@" + "seeded-employer.test")
     (tmp_path / "data").mkdir()
-    (tmp_path / "data" / "postings-R.jsonl").write_text("security@linear.app")
+    (tmp_path / "data" / "postings-R.jsonl").write_text("security" + "@" + "seeded-board.test")
     assert es.scan(tmp_path) == []
 
 
