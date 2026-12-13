@@ -17,6 +17,8 @@ Part of the Chapter 15 packet (Job-Search Agent 5, Deepak Kumaran T S). The deci
 
 "Narrow. Use it only as a liveness-checked first pass for ML/AI roles across the five boards, alongside my own independent search. I will not rely on it as a complete search because the 14.7%–49.4% miss rate among rejected postings is too high. Every shortlisted posting must pass my own review, including relevance, location, eligibility, and verification of the live posting." (my words; typed in Other. Its first sentence follows the wording of the "Narrow" option drafted by Claude Code.)
 
+Claude Code note (added after TA review 1): "liveness-checked" holds per posting only for Greenhouse and Lever. For the two Ashby boards, the check is whether the posting is still in a freshly fetched list (APPROVAL.md, Errata F8).
+
 ## Reasons
 
 "I chose to narrow because the 14.7%–49.4% miss rate among rejected postings means the three retained postings cannot be treated as a reliable or complete shortlist. The controlled failure showed that the system could detect a seeded closure, but it did not prove overall filtering accuracy or protection against real-world failures. Since every run used a fictional persona's settings rather than my actual role preferences and locations, the results are not yet validated for my job search. I will use it only as a first-pass aid alongside independent searching and manually review every shortlisted posting." (my words)
