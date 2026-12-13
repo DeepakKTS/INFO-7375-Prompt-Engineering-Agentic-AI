@@ -12,7 +12,7 @@ Result: 57 links, 57 pass, 0 fail.
 | packet/01-brief.md:15 | JS3 FILTER.md | https://github.com/DeepakKTS/INFO-7375-Prompt-Engineering-Agentic-AI/blob/25da6f53e6295ffaf540582528ce0749dd5f94f6/fall2026/deepak-kumaran-ts/js3-filter-tool-score/FILTER.md | what reaches me, and why (v1) | PASS | personal repo at 25da6f5 |
 | packet/01-brief.md:16 | JS4 PLAN.md | ../PLAN.md | the search run, planned before it runs | PASS | local file |
 | packet/01-brief.md:17 | import record | ../evidence/import/js4_import_0c.txt | files compared: 201; differing: 0 | PASS | local file |
-| packet/01-brief.md:19 | the transfer reflection | 10-transfer-reflection.md | Transfer reflection | PASS | local file |
+| packet/01-brief.md:25 | the transfer reflection | 10-transfer-reflection.md | Transfer reflection | PASS | local file |
 | packet/02-data-boundary.md:10 | REGISTER.md | ../REGISTER.md#data | Which policy the labels come from | PASS | local file |
 | packet/02-data-boundary.md:17 | the count | ../evidence/phase1/raw_email_count.txt | Distinct addresses across all of the above: 2 | PASS | local file |
 | packet/02-data-boundary.md:19 | scan output | ../evidence/phase4/email_scan.txt | 0 address(es) outside @example.com | PASS | local file |

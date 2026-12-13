@@ -102,3 +102,4 @@ Written by Claude Code (claude-opus-5-5), 2026-12-13, after the audit review (ev
 - **What the email scan covers.** It checks only for email addresses. Personal names were not checked anywhere. ESCALATE records store a quote from posting text. The only two stored quotes, read by Claude Code on 2026-12-13, contain no personal name:
   - "Active US Security clearance or eligibility and willingness to obtain a US Security clearance"
   - "This position requires authorization to work in the United States without employer sponsorship now or in the future"
+- **Whose eligibility (finding F12).** The Deferral section's "my eligibility" (my words) refers to the persona the agent is configured for. Riley Okafor is fictional and has no work-authorization field. For Riley, career services could not answer the question. The rule is written for a real user, who takes the question there themselves.

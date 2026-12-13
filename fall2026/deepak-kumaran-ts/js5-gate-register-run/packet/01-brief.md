@@ -16,4 +16,10 @@ Part of the Chapter 15 packet (Job-Search Agent 5, Deepak Kumaran T S). Written 
 - JS4 built the plan, evidence and memory: [JS4 PLAN.md](../PLAN.md) "the search run, planned before it runs".
 - JS5 starts from JS4 commit 0791f57. Its code was imported byte-identical: [import record](../evidence/import/js4_import_0c.txt) "files compared: 201; differing: 0".
 
+**Whose search this is (added after the review, finding F12).**
+- The agent is configured for the fictional persona Riley Okafor: the role words, the markets and the résumé in examples/persona_resume.json.
+- Where APPROVAL.md and REGISTER.md say "my markets" or "my eligibility", they mean these persona settings, which I chose for this project. They are not facts about me.
+- For Riley, an authorization question sent to career services could not get an answer. The ESCALATE rule is designed for a real user, who would take the question there themselves.
+- No run in this project used my own role words or locations. So the results say nothing direct about how the agent would do on my own search.
+
 **The question this packet answers.** Would I rely on this agent for my own search tomorrow? The answer is in [the transfer reflection](10-transfer-reflection.md) "Transfer reflection".
