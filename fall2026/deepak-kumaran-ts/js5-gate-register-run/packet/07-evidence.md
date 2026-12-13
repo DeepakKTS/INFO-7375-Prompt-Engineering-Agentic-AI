@@ -7,5 +7,7 @@ Part of the Chapter 15 packet (Job-Search Agent 5, Deepak Kumaran T S). Written 
 **The evaluation set** is in [the result](../evaluation/day3-real.md) "Skipped 7 of 10 evaluated".
 - 7 of 10 real items were skipped.
 - The keyword-only item was skipped only because it had closed. Filter v1 still keeps it.
+- The 7 of 10 follows from how the set was built: 7 items chosen to be skipped, 3 known keeps. Filter v1 alone rejected 6 of the 7. So the rate shows each check firing on a known case, not discrimination on new postings: [errata](../APPROVAL.md#errata-added-after-the-review) "It does not show how well the agent discriminates on postings it has not seen".
+- When I tried to fool my own agent, the SEEDED item was rejected by filter v1 before any gate check: [adversarial result](../evaluation/adversarial-seeded.md) "filter v1 reject: no role word R01-R10 in the title".
 
 **Independence (the JS4 grading point).** JS4's live and location checks re-read the board body the producer used ([JS4 EVIDENCE.md](https://github.com/DeepakKTS/INFO-7375-Prompt-Engineering-Agentic-AI/blob/0791f57914e046f20ee6c49d6bed3a8507f6f434/fall2026/deepak-kumaran-ts/js4-plan-evidence-memory/EVIDENCE.md) "Which checks count as independent"). In JS5 every gate item gets a new GET to its own endpoint, separate from the board list ([lookups](../proposals/20261213T205808Z-v1/lookups-20261213T205832Z.json) "per-posting endpoint").

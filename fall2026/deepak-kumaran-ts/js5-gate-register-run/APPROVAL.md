@@ -124,3 +124,23 @@ When the queue is longer:
 - the report states how many were deferred.
 
 > "I understand that each review is limited to five items, and any additional items must be deferred rather than automatically approved, with the deferred items included in the report so that nothing is silently skipped." (my words)
+
+## Errata (added after the review)
+
+Written by Claude Code (claude-opus-5-5), 2026-12-13, after the audit review (evidence/audit-review/response.md, findings F4, F10 and F11). Everything above this section is as committed in be66970. These errata were added after the gate code existed. The rules in sections 1 to 6 are not changed.
+
+**F10: was this file written before the gate code?** Yes. `git log -- APPROVAL.md` lists only two commits before this one: 4988f95 (starter files, 15:02 ET) and be66970 (15:42 ET). The first gate code is commit 52dbb42 (15:49 ET). The day-3 wording in section 5 is a different problem. "re-checked by a fresh lookup on day 3", "re-checked on day 3" and "plus the day-3 live keeps" describe a plan, but they were written in a tense that reads as if it had already happened. That broke the rule of using the past tense only for what ran. What actually happened later, in Phase 3e: both dead items got a fresh lookup on day 3 and returned HTTP 404 (evaluation/day3-real.md). The three day-3 keeps were added to the set (evalset/evalset.json).
+
+**F4: the evaluation set.**
+- "two per category" is wrong. The table has 7 rows, and the keyword-only category has one item.
+- The skip rate of 7 of 10 (evaluation/day3-real.md) follows from how the set was built. 7 items were chosen because they should be skipped, and the 3 day-3 keeps were known to be approvable. So the rate shows that each check fires on a known case. It does not show how well the agent discriminates on postings it has not seen.
+- Which check rejected what (evaluation/day3-real.md):
+  - Filter v1 rejected 6 of the 7 before any gate check: both dead items, both location items and both authorization items.
+  - The gate checks also fired on all 6, because the runner runs every check: REFUSE closed (404) for the dead items, REFUSE location for the location items, ESCALATE for the authorization items.
+  - Only the keyword-only item, greenhouse:stripe:8346831, got past filter v1. It was skipped only because its fresh lookup returned 404. On its content, the agent was fooled: filter v1 keeps it with score 10 (evidence/phase1/evalset_candidates.txt).
+- When I tried to fool my own agent, the SEEDED item was skipped by filter v1 ("no role word") before any gate check ran (evaluation/adversarial-seeded.md, 1 of 1 skipped). So the gate itself was not tested by it.
+
+**F11: the reason given for the 48-hour expiry.**
+- The 102 gone candidates in evidence/memory/two_day_diff.txt are between day 1 (runs/20261125T200226Z) and day 2 (runs/20261206T190004Z). Those runs are 11 days apart, so the number says nothing about how much changes within 48 hours.
+- Also, "gone from the lists" is not the same as closed. JS4 left 86 gone candidates "unverified (budget)" (runs/20261206T190004Z/js4/liveness.json).
+- So 48 hours is a chosen limit, not one derived from data. In practice the binding rule is the other one: the next collection run ends the approval.
