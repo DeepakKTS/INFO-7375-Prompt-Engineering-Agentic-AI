@@ -36,3 +36,18 @@ Context, written by Claude Code from the record:
 - Unexpected: "I did not expect the policy pages to lack clear data labels, the search to find only two role mailboxes instead of recruiter email addresses, or the clearance-related posting to contain no role keyword; I also realized that three of my earlier statements needed to be asked again because they contained conflicting information." (my words)
 - Accepted, changed or rejected from Claude: "I accepted Claude Code's proposed approval, registration, and safety boundaries, but I clarified the statements that contained conflicting information and kept the rule that sensitive authorization-related language must be escalated to a human rather than automatically accepted or rejected by the agent." (my words)
 - Understand now: "I now understand that building a reliable job-search agent is not just about finding matching job postings; it also requires clear human approval, careful handling of personal information, up-to-date evidence, and strict safety rules so that the agent never makes unauthorized decisions on my behalf." (my words)
+
+### Phase 2: building the gate (2026-12-13, answers given at 15:58 ET)
+Context, written by Claude Code from the record:
+- The gate interface spec, GATE_API.md, came before any gate code (530b4f2).
+- My test: I described it in words, and Claude Code wrote the code, committed red (1774de8) before jobwatch/gate.py. I first chose to save it myself, then changed my mind.
+- The gate and its tests: 52dbb42.
+- The visa false positive: red 81e0860, green afe6335.
+- The commands: 240b79c.
+- The mutation check, rerun in 3db53e8: all 9 wrong versions caught. My test is among those that catch "old approval accepted after one posting changes" (evidence/mutants/mutation_check.txt).
+- Claude Code wrote all the code, the other tests and the scripts.
+
+- Tried or expected: "I expected to describe the behavior I wanted to test in plain language, then have Claude Code translate that description into a test before implementing the gate; I wanted the test to define the expected safety behavior rather than simply confirm that the code worked." (my words)
+- Unexpected: "I did not expect the test to catch one of the nine incorrect versions, particularly the case where an old approval was accepted after a job posting changed. I also found it useful to see the visa fix test committed in a failing state first (81e0860) and then passing after the correction (afe6335). The email scan finding zero addresses in the derived files was another unexpected but reassuring result." (my words)
+- Accepted, changed or rejected from Claude: "I accepted Claude Code's implementation of the gate, additional tests, and supporting scripts, but I did not rely on the generated code alone. I checked the behavior against my requirements, paid particular attention to stale approvals and visa-related validation, and kept the failing-to-passing test evidence as proof that the fixes addressed the issues. I accepted the implementation only after the relevant checks passed." (my words)
+- Understand now: "I now understand that reliable automation requires more than writing code: tests must define the expected safety behavior first, approvals must become invalid when the underlying information changes, and every fix must be verified through repeatable checks rather than simply trusting that the implementation works." (my words)
